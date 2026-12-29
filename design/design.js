@@ -1222,6 +1222,22 @@
   setNumberFields('settings', conds);
   setNumberFields('goals', goals);
   page(n, true);
+  // Opening another experiment on this same lesson is a fragment navigation.
+  // The browser does not reload the script, so restore the new state explicitly.
+  window.addEventListener('hashchange', () => {
+    if (!location.hash || location.hash.length >= 8000) return;
+    let shared;
+    try {
+      shared = JSON.parse(decodeURIComponent(location.hash.slice(1)));
+    } catch {
+      return;
+    }
+    if (shared?.v !== 1 || shared.stage !== n) return;
+    undo = null;
+    hydrate();
+    page(n, true);
+    notify('已载入链接中的实验参数');
+  });
   new ResizeObserver(() => {
     draw();
     if (results.length) strips();
