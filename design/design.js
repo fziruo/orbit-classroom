@@ -1009,14 +1009,14 @@
     const entry = course[n - 8];
     document.title = entry[0] + ' · 轨道教室';
     $('title').textContent = entry[1];
-    $('kicker').textContent = '星座设计篇　/　实验 ' + pad(n);
+    $('kicker').textContent = '星座设计篇　·　' + pad(n) + ' / 12　·　' + entry[0];
     $('intro').textContent = entry[2];
     $('practiceText').textContent = entry[3];
     $('answer').textContent = entry[4];
     $('decision').hidden = $('spec').hidden = n !== 12;
     $('insight').open = false;
     $('offsets').open = false;
-    $('prev').textContent = n === 8 ? '← 轨道基础' : '← 上一课';
+    $('prev').textContent = n === 8 ? '← 07 相位因子' : '← 上一课';
     $('next').textContent = n === 12 ? '查看设计结论 ↓' : '下一课 · ' + course[n - 7][0] + ' →';
     all('#lessons button').forEach((e, j) =>
       e.setAttribute('aria-current', j === n - 8 ? 'step' : 'false'),

@@ -775,6 +775,11 @@ dialog p {
   #bottom {
     gap: 5px;
   }
+  #bottom a {
+    order: 3;
+    width: 100%;
+    justify-content: center;
+  }
   .switch button {
     padding-inline: 7px;
   }
@@ -809,11 +814,6 @@ dialog p {
   }
   #stats {
     grid-template-columns: repeat(2, 1fr);
-  }
-  #bottom a {
-    order: 3;
-    width: 100%;
-    justify-content: center;
   }
   #share {
     padding: 6px;

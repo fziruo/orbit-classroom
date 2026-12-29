@@ -357,7 +357,7 @@
       lesson.fields.map((k) => fields[k][1] + ' = ' + b[k] + fields[k][5]).join(' · ');
   }
   function progress() {
-    $('progress').textContent = '已答对 ' + done.size + ' / 7';
+    $('progress').textContent = '基础篇已答对 ' + done.size + ' / 7';
     for (const [n, el] of [...$('lessons').children].entries()) {
       el.classList.toggle('solved', done.has(n));
       el.setAttribute('aria-current', idx === n ? 'step' : 'false');
@@ -413,7 +413,7 @@
       scene.yaw = stored?.yaw ?? clamp(+qs.get('yaw') || 0, -360, 360);
       scene.lat = stored?.lat ?? clamp(+qs.get('lat') || 0, -90, 90);
     }
-    $('eyebrow').textContent = '轨道基础篇　/　实验 ' + pad(idx + 1) + '　·　' + lesson.name;
+    $('eyebrow').textContent = '轨道基础篇　·　' + pad(idx + 1) + ' / 12　·　' + lesson.name;
     $('question').textContent = lesson.question;
     document.title = lesson.name + ' · 轨道教室';
     $('concept').textContent = lesson.concept;
@@ -421,7 +421,7 @@
       '<p>' + lesson.text[0] + '</p><code>' + lesson.formula + '</code><p>' + lesson.text[1] + '</p>';
     $('theory').open = false;
     $('previous').disabled = idx === 0;
-    $('next').querySelector('span').textContent = idx === 6 ? '进入星座设计' : '下一课';
+    $('next').querySelector('span').textContent = idx === 6 ? '08 星地覆盖' : '下一课';
     if (canvas.clientWidth < 500 && !init && !reset) window.scrollTo(0, 0);
     controls();
     quiz();

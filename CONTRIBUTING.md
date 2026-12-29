@@ -2,9 +2,26 @@
 
 欢迎报告概念、数值、无障碍或移动端体验问题。说明所在课次、复现步骤、预期现象和实际现象。可附「分享实验」生成的链接。请勿提交个人信息、非公开星历或账号凭据。
 
+## 运行项目
+
+完整解压仓库后，直接用浏览器打开 `index.html` 即可。也可以在仓库根目录运行 `python -m http.server 8000`，访问 <http://localhost:8000/> 调试在线行为。使用 Node.js 22 或更新版本运行 `npm test`，无需安装依赖。
+
+## 在哪里修改
+
+| 文件 | 用途 |
+| --- | --- |
+| [src/lessons.js](src/lessons.js) | 第 01–07 课的实验、解释、词典和随堂一问 |
+| [src/classroom.js](src/classroom.js) | 基础篇参数联动、时间控制、进度和分享 |
+| [src/scene.js](src/scene.js) · [src/earth.js](src/earth.js) | 三维投影、遮挡、角度标注和地球纹理 |
+| [design/design.js](design/design.js) · [design/viewer.js](design/viewer.js) | 第 08–12 课的构型编辑、三维地球与地图、任务复核和报告 |
+| [src/mechanics.js](src/mechanics.js) | 基础篇、设计篇与实验室共享的轨道计算 |
+| [src/evaluation.js](src/evaluation.js) | 地面覆盖、时间统计、链路、连通性与阈值检验 |
+| [studio/](studio/) | 自由实验室的操作、传播模型与任务演示 |
+| [tests/](tests/) | 轨道、星座指标和离线资源的自动检验 |
+
 ## 修改课程
 
-1. 在 `src/lessons.js` 中找到课程参数、初始场景、解释和小测。用一个问题引入实验，明确哪些条件保持不变。
+1. 用一个问题引入实验，明确哪些条件保持不变。基础篇的课程内容在 `src/lessons.js`，设计篇在 `design/design.js`。更改课程标题或顺序时，同步检查[首页](README.md)的课表和链接。
 2. 调整 `src/scene.js` 中的几何标注时，同时检查斜视、俯视和正视轨道。优先让读者看到角度从哪里量起、方向如何定义。
 3. 修改轨道模型时，写明单位、参考系和资料来源，在 `tests/orbits.test.js` 中增加可独立验证的数值对照。
 

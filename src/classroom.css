@@ -1178,18 +1178,24 @@ dialog::backdrop {
   justify-content: space-between;
   gap: 15px;
   flex-wrap: wrap;
-  margin-bottom: 32px;
+  margin-top: 22px;
 }
 .route p {
   font-size: 14px;
   color: #405574;
-  margin-top: 6px;
+  margin: 6px 0 0;
+}
+.route nav {
+  display: grid;
+  gap: 10px;
 }
 .route a {
   color: #1c50c2;
   font-size: 14px;
   font-weight: 600;
-  margin-right: 16px;
+}
+.route #as-plan {
+  font-weight: 400;
 }
 .route a:hover {
   text-decoration: underline;

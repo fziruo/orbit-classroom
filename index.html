@@ -6,7 +6,7 @@
     <meta name="theme-color" content="#f5f7fb" />
     <meta
       name="description"
-      content="用可旋转的三维地球，动手理解卫星高度、倾角、升交点赤经、轨道六根数与 Walker 星座。十二个互动实验，开源、免费、可离线。"
+      content="用 12 个互动实验，从三维地球上的一颗卫星出发，理解轨道六根数，搭建 Walker 星座，比较地面覆盖与星间连通性，完成一份星座设计报告。免费开源，可离线使用。"
     />
     <title>轨道教室 · Orbit Classroom</title>
     <link rel="icon" href="assets/orbit.svg" type="image/svg+xml" />
@@ -144,22 +144,21 @@
           <p id="explain" role="status" hidden></p>
         </div>
       </section>
+      <section class="route" aria-labelledby="route-title">
+        <div>
+          <div class="kicker">星座设计篇　·　08 — 12</div>
+          <h2 id="route-title">同样 24 颗卫星，怎样排布能缩短地面站的最长中断时间？</h2>
+          <p>先看一颗卫星何时可见，再比较多颗卫星的覆盖时段，最后用仿真结果解释自己的设计。</p>
+        </div>
+        <nav aria-label="进入星座设计篇">
+          <a href="design/index.html?lesson=8">第 08 课 · 星地覆盖 →</a>
+          <a href="design/index.html?lesson=9" id="as-plan" hidden>带入当前星座，去第 09 课比较 →</a>
+        </nav>
+      </section>
       <footer>
         <span>球形地球 · 二体模型 · 真实比例</span><button id="limits">模型与数据来源</button
         ><a id="transfer" href="studio/index.html">带入自由实验室 <i data-icon="open"></i></a>
       </footer>
-      <section class="route">
-        <div>
-          <div class="kicker">星座设计篇　/　08 — 12</div>
-          <h2>从一颗卫星到一套星座方案</h2>
-          <p>看地面覆盖，比较 24 颗卫星的三种排布，再按任务要求设计多层星座。</p>
-        </div>
-        <div>
-          <a href="design/index.html?lesson=9" id="as-plan" hidden>带入当前星座 →</a
-          ><a href="design/index.html">开始设计篇 →</a
-          ><a href="design/index.html?lesson=12">直接做综合设计</a>
-        </div>
-      </section>
     </main>
     <dialog id="modal" aria-labelledby="mtitle">
       <div class="dialog-head">
