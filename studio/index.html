@@ -1,0 +1,354 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>自由实验室 · 轨道教室</title>
+    <link rel="icon" href="../assets/orbit.svg" />
+    <link rel="stylesheet" href="studio.css" />
+  </head>
+  <body>
+    <header>
+      <a class="name" href="../index.html"
+        ><img src="../assets/orbit.svg" width="34" height="34" alt="" />轨道教室</a
+      ><a id="home" href="../index.html">← 返回课程</a
+      ><button class="btn" id="defaults">恢复示例</button>
+    </header>
+    <main>
+      <p id="imported" hidden>已带入课程参数。切换到「排布」可继续增加轨道面和每面星数。</p>
+      <div id="orbit-studio-cn">
+        <h3>自由实验室</h3>
+        <div class="os-row" id="os-layers" role="group" aria-label="可独立开关的图层">
+          <label class="form-check"
+            ><input class="form-check-input" type="checkbox" id="os-layer0" checked /><span
+              class="form-check-label"
+              ><i class="os-c"></i>通信层 A</span
+            ></label
+          >
+          <label class="form-check"
+            ><input class="form-check-input" type="checkbox" id="os-layer1" /><span
+              class="form-check-label"
+              ><i class="os-b"></i>计算层 B</span
+            ></label
+          >
+          <label class="form-check"
+            ><input class="form-check-input" type="checkbox" id="os-layer2" /><span
+              class="form-check-label"
+              ><i class="os-m"></i>混合层 C</span
+            ></label
+          >
+          <label class="form-check"
+            ><input class="form-check-input" type="checkbox" id="os-mesh" /><span
+              class="form-check-label"
+              >星间链路</span
+            ></label
+          >
+          <label class="form-check"
+            ><input class="form-check-input" type="checkbox" id="os-mission" /><span
+              class="form-check-label"
+              >任务路径</span
+            ></label
+          >
+        </div>
+        <div class="os-row text-small" id="os-legend" hidden>
+          <span id="os-stationkey">◆ 地面站</span
+          ><span id="os-samekey"><i class="os-s"></i>层内链路</span
+          ><span id="os-crosskey"><i class="os-x"></i>跨层链路</span
+          ><span id="os-taskkey"><b class="os-routeink">⟶</b> 任务</span>
+        </div>
+        <div id="os-main">
+          <div id="os-mapwrap">
+            <div id="os-world">
+              <div id="os-planet" aria-hidden="true"><div id="os-continent"></div></div>
+              <canvas
+                id="os-map"
+                class="cursor-interaction"
+                role="img"
+                aria-label="可拖动旋转的地球和卫星轨道"
+              ></canvas>
+            </div>
+            <div class="os-row os-center">
+              <button class="btn" type="button" id="os-oblique">斜视</button>
+              <button class="btn" type="button" id="os-equator">赤道侧视</button>
+              <button class="btn" type="button" id="os-polar">北极俯视</button>
+              <button class="btn" type="button" id="os-face" hidden>正视轨道</button>
+            </div>
+            <div class="os-row os-center">
+              <label class="form-check"
+                ><input type="checkbox" id="os-rings" class="form-check-input" checked /><span
+                  class="form-check-label"
+                  >轨道线</span
+                ></label
+              >
+              <label class="form-check"
+                ><input type="checkbox" id="os-dots" class="form-check-input" checked /><span
+                  class="form-check-label"
+                  >卫星点</span
+                ></label
+              >
+              <label class="form-check"
+                ><input class="form-check-input" type="checkbox" id="os-boost" /><span
+                  class="form-check-label"
+                  >显示高度 ×2</span
+                ></label
+              >
+            </div>
+          </div>
+          <div id="os-params">
+            <div id="os-modes" class="os-row" role="group" aria-label="编辑内容">
+              <button class="btn" id="os-design" type="button" aria-pressed="true">排布</button>
+              <button class="btn" id="os-elements" type="button" aria-pressed="false">单星状态</button>
+              <button class="btn" id="os-cards" type="button" aria-pressed="false">算力</button>
+            </div>
+            <div id="os-chooser" class="os-row" role="group" aria-label="要编辑的轨道层">
+              <button class="btn" id="os-tab0" type="button">A 层</button
+              ><button class="btn" id="os-tab1" type="button">B 层</button
+              ><button class="btn" id="os-tab2" type="button">C 层</button>
+            </div>
+            <div id="os-head" class="os-row text-small tabular-nums"></div>
+            <label class="os-field" id="os-layoutbox"
+              >构型
+              <select class="form-select" id="os-layout">
+                <option value="delta">Walker-Δ · 360°</option>
+                <option value="star">Walker-Star · 180°</option>
+                <option value="free">自定义轨道面</option>
+              </select>
+            </label>
+            <div class="os-stack" id="os-statebox" hidden>
+              <label class="form-label"
+                >历元首星状态 · 惯性系
+                <select class="form-select" id="os-format">
+                  <option value="kep">经典轨道根数</option>
+                  <option value="rv">笛卡尔位置与速度</option>
+                  <option value="mee">修正春分点根数 MEE</option>
+                </select>
+              </label>
+              <label class="form-check" id="os-seedrow"
+                ><input type="checkbox" class="form-check-input" id="os-seed" checked /><span
+                  class="form-check-label"
+                  >只看每层首星</span
+                ></label
+              >
+              <div class="text-small text-muted" id="os-initstamp"></div>
+              <div class="os-stack" id="os-vector" hidden>
+                <div id="os-components" class="os-stack"></div>
+                <button type="button" class="btn" id="os-apply">应用初始状态</button>
+                <div id="os-err" class="text-destructive text-small" role="alert" hidden></div>
+              </div>
+            </div>
+            <div id="os-cardbox" class="os-stack" hidden>
+              <label class="form-label"
+                >装板方式
+                <select class="form-select" id="os-policyselect">
+                  <option value="auto">按层分工</option>
+                  <option value="scatter">跨面分散</option>
+                  <option value="cluster">按面集中</option>
+                  <option value="manual">逐星指定板数</option>
+                  <option value="every">每星都装</option>
+                  <option value="none">不装计算板</option>
+                </select>
+              </label>
+              <label class="os-field" id="os-onebox" hidden
+                >装板对象<select class="form-select" id="os-one"></select
+              ></label>
+              <div id="os-boardstats" class="text-small tabular-nums"></div>
+            </div>
+            <div class="os-stack" id="os-mainparams"></div>
+            <div id="os-overrides" class="os-stack" hidden>
+              <label class="os-field"
+                >单面调整<select class="form-select" id="os-plane"></select
+              ></label>
+              <div id="os-tweak" class="os-grid"></div>
+            </div>
+            <div id="os-metrics" class="os-row text-small tabular-nums" aria-live="polite"></div>
+            <div id="os-remark" class="text-small text-muted"></div>
+            <div id="os-alert" role="alert" class="text-small text-destructive" hidden></div>
+            <div id="os-tlebox" class="os-stack" hidden>
+              <strong>SGP4 · 单星验证</strong>
+              <label class="form-label"
+                >两行根数 TLE
+                <textarea
+                  id="os-tle"
+                  class="form-control"
+                  rows="6"
+                  spellcheck="false"
+                  aria-label="两行根数 TLE"
+                ></textarea>
+              </label>
+              <button type="button" class="btn" id="os-loadtle">应用 TLE</button>
+              <span class="text-small text-destructive" id="os-tleerr" role="alert" hidden></span>
+              <div id="os-tleinfo" class="text-small tabular-nums"></div>
+              <div class="text-small text-muted">SGP4 · satellite.js 6.0.1 · TEME</div>
+            </div>
+          </div>
+          <div id="os-task" hidden>
+            <div class="os-row os-action">
+              <button type="button" class="btn btn-primary" id="os-play">播放任务</button>
+              <div class="os-row os-steps">
+                <button type="button" class="btn" id="os-prev">上一段</button>
+                <button type="button" class="btn" id="os-next">下一段</button>
+              </div>
+              <strong id="os-result" class="tabular-nums"></strong>
+            </div>
+            <div id="os-trace" class="tabular-nums"></div>
+            <div id="os-step" class="os-row tabular-nums" aria-live="polite"></div>
+            <div id="os-parts" class="text-small tabular-nums os-row"></div>
+          </div>
+          <div id="os-links" class="os-row" hidden>
+            <label class="os-field" id="os-viewwrap"
+              >链路
+              <select id="os-view" class="form-select" aria-label="链路显示范围">
+                <option value="all">全网链路</option>
+                <option id="os-opt-cross" value="between">仅跨层链路</option>
+                <option id="os-opt-intra" value="internal">仅层内链路</option>
+                <option id="os-opt-near" value="near">沿途邻星</option>
+              </select>
+            </label>
+            <label class="os-field" id="os-goalwrap"
+              >计算目标
+              <select id="os-goal" class="form-select" aria-label="选择执行任务的计算卫星">
+                <option value="auto">自动择优</option>
+              </select>
+            </label>
+            <button class="btn" type="button" id="os-focus">任务全景</button>
+            <button class="btn" type="button" id="os-close" aria-pressed="false">近看路径</button>
+          </div>
+          <div class="os-row text-small tabular-nums" id="os-topo" hidden>
+            <span id="os-ground"></span><span id="os-network"></span>
+          </div>
+          <div class="text-small" id="os-policy" hidden></div>
+          <div id="os-inspector" hidden>
+            <div class="os-row">
+              <strong id="os-selname"></strong><span id="os-neighbors" class="text-small"></span>
+            </div>
+            <div class="os-row">
+              <button type="button" class="btn" id="os-pin">指定为计算目标</button>
+              <button type="button" class="btn" id="os-unpick">退出单星查看</button>
+            </div>
+          </div>
+          <div id="os-orbit">
+            <button type="button" class="btn" id="os-run">运行轨道 60×</button>
+            <label class="form-label" for="os-time"
+              ><span class="os-split text-small"
+                ><span id="os-date"></span><output id="os-clock" for="os-time"></output
+              ></span>
+              <input
+                id="os-time"
+                class="form-range"
+                type="range"
+                min="0"
+                max="86400"
+                step="1"
+                value="0"
+              />
+            </label>
+          </div>
+        </div>
+        <div class="os-row" id="os-models">
+          <label class="os-field"
+            >传播
+            <select id="os-prop" class="form-select">
+              <option value="kepler">二体 · 解析解</option>
+              <option value="j2">J₂ · 数值积分</option>
+              <option value="sgp">SGP4 · TLE 单星</option>
+            </select>
+          </label>
+          <label class="os-field"
+            >视角
+            <select class="form-select" id="os-viewframe">
+              <option value="fixed">地固 ECEF</option>
+              <option value="inertial">惯性 ECI</option>
+              <option value="rtn">跟随首星 RTN 轴</option>
+            </select>
+          </label>
+        </div>
+        <div class="text-small text-destructive" role="alert" id="os-warn" hidden></div>
+        <details id="os-dyn">
+          <summary class="cursor-interaction">历元、坐标与传播校验</summary>
+          <div class="os-stack">
+            <div class="viz-controls">
+              <label class="form-label"
+                >初始历元 UTC<input
+                  class="form-control"
+                  type="datetime-local"
+                  id="os-epoch"
+                  step="1"
+                  min="1957-01-01T00:00:00"
+                  max="2099-12-31T23:59:59"
+              /></label>
+              <label class="form-label"
+                >观测卫星<select class="form-select" id="os-probe"></select
+              ></label>
+            </div>
+            <div class="os-row tabular-nums text-small" id="os-abs"></div>
+            <label class="form-check" id="os-comparebox"
+              ><input class="form-check-input" type="checkbox" id="os-compare" /><span
+                class="form-check-label"
+                >叠加观测星的二体与 J₂ 位置</span
+              ></label
+            >
+            <div class="text-small" id="os-ref"></div>
+            <div class="table-responsive">
+              <table class="table table-sm tabular-nums text-small" aria-label="卫星时刻状态及相对状态">
+                <thead>
+                  <tr>
+                    <th>参考系</th>
+                    <th>位置 km</th>
+                    <th>速度 km/s</th>
+                  </tr>
+                </thead>
+                <tbody id="os-triples"></tbody>
+              </table>
+            </div>
+            <div class="os-row text-small tabular-nums" id="os-deviation"></div>
+            <div class="os-row text-small text-muted" id="os-method"></div>
+          </div>
+        </details>
+        <details id="os-more" hidden>
+          <summary class="cursor-interaction" id="os-options">地面站、链路与任务设置</summary>
+          <div class="os-row">
+            <label class="form-check"
+              ><input id="os-along" type="checkbox" class="form-check-input" checked /><span
+                class="form-check-label"
+                >同面前后星</span
+              ></label
+            >
+            <label class="form-check"
+              ><input id="os-side" type="checkbox" class="form-check-input" checked /><span
+                class="form-check-label"
+                >相邻轨道面</span
+              ></label
+            >
+            <label class="form-check"
+              ><input id="os-cross" type="checkbox" class="form-check-input" checked /><span
+                class="form-check-label"
+                >跨层互选</span
+              ></label
+            >
+          </div>
+          <label class="os-field" id="os-accessbox"
+            >地面接入<select class="form-select" id="os-access"></select
+          ></label>
+          <div id="os-settings" class="viz-controls"></div>
+          <div class="os-row text-small text-muted">
+            <span>Δ 首尾按相位闭合 · Star 与自定义不跨首尾</span
+            ><span id="os-crossrule">每对壳层互选最近星</span
+            ><span id="os-returnrule">最高仰角接入 · 原路回传</span>
+          </div>
+          <div id="os-times" class="os-row text-small text-muted">
+            <span>接入开销 12 ms</span><span>计算按四等份并行</span><span>回传 1 kB · 25 Mbit/s</span>
+          </div>
+        </details>
+        <div class="os-row text-small text-muted">
+          <span id="os-kind"></span><span id="os-static" hidden>任务期间星位固定 · 不计排队</span
+          ><span id="os-example">示例参数 · 非实测星座</span><span>地球纹理 Natural Earth II</span>
+        </div>
+      </div>
+    </main>
+    <script src="../assets/earth.js"></script>
+    <script src="../src/earth.js"></script>
+    <script src="../src/mechanics.js"></script>
+    <script src="../vendor/satellite-6.0.1.min.js"></script>
+    <script src="studio.js"></script>
+  </body>
+</html>

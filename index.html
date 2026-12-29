@@ -1,0 +1,161 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <meta name="theme-color" content="#f5f7fb" />
+    <meta
+      name="description"
+      content="用可旋转的三维地球，动手理解卫星高度、倾角、升交点赤经、轨道六根数与 Walker 星座。七个互动实验，开源、免费、可离线。"
+    />
+    <title>轨道教室 · Orbit Classroom</title>
+    <link rel="icon" href="assets/orbit.svg" type="image/svg+xml" />
+    <link rel="stylesheet" href="src/classroom.css" />
+    <script defer src="assets/earth.js"></script>
+    <script defer src="src/earth.js"></script>
+    <script defer src="src/mechanics.js"></script>
+    <script defer src="src/lessons.js"></script>
+    <script defer src="src/scene.js"></script>
+    <script defer src="src/classroom.js"></script>
+  </head>
+  <body>
+    <header class="mast">
+      <div class="wrap">
+        <a class="brand" href="index.html"
+          ><img src="assets/orbit.svg" width="38" height="38" alt="" /><strong>轨道教室</strong
+          ><span>Orbit Classroom</span></a
+        >
+        <nav aria-label="主导航">
+          <a class="active" href="index.html" aria-current="page"><i data-icon="book"></i>互动课程</a>
+          <a href="./studio/index.html"><i data-icon="lab"></i>自由实验室</a>
+          <button id="dictionary"><i data-icon="library"></i>参数词典</button>
+          <a
+            class="github"
+            href="https://github.com/fziruo/orbit-classroom"
+            target="_blank"
+            rel="noopener noreferrer"
+            aria-label="GitHub 源码"
+            ><i data-icon="git"></i><span>GitHub</span></a
+          >
+        </nav>
+      </div>
+    </header>
+    <main class="wrap">
+      <nav id="lessons" aria-label="七个轨道实验"></nav>
+      <div class="heading">
+        <div>
+          <div class="kicker" id="eyebrow"></div>
+          <h1 id="question"></h1>
+        </div>
+        <button id="share"><i data-icon="share"></i><span>分享实验</span></button>
+      </div>
+      <section class="lab">
+        <div id="viewport">
+          <div class="space">
+            <canvas
+              id="space"
+              tabindex="0"
+              aria-label="三维卫星轨道。按方向键旋转视角，空格键播放或暂停。"
+            ></canvas>
+            <div class="view-top">
+              <div id="legend"></div>
+              <div class="view-actions">
+                <label class="select-icon"
+                  ><select id="view" aria-label="观察视角">
+                    <option value="tilt">斜视</option>
+                    <option value="side">赤道侧视</option>
+                    <option value="north">北极俯视</option>
+                    <option value="face">正视轨道</option>
+                    <option value="custom" disabled>自由视角</option></select
+                  ><i data-icon="down"></i
+                ></label>
+                <button id="expand" aria-label="放大视图" title="放大视图">
+                  <i data-icon="expand"></i>
+                </button>
+              </div>
+            </div>
+            <div class="view-foot">
+              <span class="tip"><i data-icon="move"></i>拖动旋转地球</span
+              ><button id="camera"><i data-icon="focus"></i>回到初始视角</button>
+            </div>
+          </div>
+          <div class="transport">
+            <button id="play" aria-label="播放轨道运动" title="播放或暂停">
+              <i data-icon="play"></i>
+            </button>
+            <button id="zero" aria-label="回到初始时刻" title="回到初始时刻">
+              <i data-icon="restart"></i>
+            </button>
+            <output id="elapsed" for="time">00:00</output>
+            <input
+              id="time"
+              aria-label="经过的模拟时间，秒"
+              type="range"
+              min="0"
+              step="1"
+              value="0"
+              max="7200"
+            />
+            <label class="select-icon"
+              ><select id="rate" aria-label="模拟倍速">
+                <option value="1">1×</option>
+                <option value="30">30×</option>
+                <option selected value="120">120×</option>
+                <option value="300">300×</option>
+                <option value="600">600×</option></select
+              ><i data-icon="down"></i
+            ></label>
+          </div>
+        </div>
+        <aside class="panel" aria-label="调整轨道与观测结果">
+          <div class="row">
+            <h2><i data-icon="tune"></i>实验参数</h2>
+            <button id="reset"><i data-icon="reset"></i>重置</button>
+          </div>
+          <div id="knobs"></div>
+          <label class="check"
+            ><input type="checkbox" id="reference" checked /><span>对照初始轨道</span
+            ><small id="initial"></small
+          ></label>
+          <div class="results" id="metrics"></div>
+          <div id="note">
+            <h3><i data-icon="lamp"></i><span id="notetitle">观察提示</span></h3>
+            <p id="observation" aria-live="polite"></p>
+          </div>
+          <div class="step-controls">
+            <button id="previous"><i data-icon="back"></i>上一课</button>
+            <button class="solid" id="next"><span>下一课</span><i data-icon="forward"></i></button>
+          </div>
+        </aside>
+      </section>
+      <section class="learn">
+        <details id="theory">
+          <summary><i data-icon="book"></i><span id="concept"></span><i data-icon="down"></i></summary>
+          <div id="meaning"></div>
+        </details>
+        <div class="quiz">
+          <div class="quiz-title">
+            <h2><i data-icon="quiz"></i>随堂一问</h2>
+            <span id="progress"></span>
+          </div>
+          <p id="quizprompt"></p>
+          <div id="answers"></div>
+          <p id="explain" role="status" hidden></p>
+        </div>
+      </section>
+      <footer>
+        <span>球形地球 · 二体模型 · 真实比例</span><button id="limits">模型与数据来源</button
+        ><a id="transfer" href="studio/index.html">带入自由实验室 <i data-icon="open"></i></a>
+      </footer>
+    </main>
+    <dialog id="modal" aria-labelledby="mtitle">
+      <div class="dialog-head">
+        <h2 id="mtitle"></h2>
+        <button id="dismiss" aria-label="关闭"><i data-icon="close"></i></button>
+      </div>
+      <div id="mbody"></div>
+    </dialog>
+    <div id="toast" role="status" hidden></div>
+    <noscript>请启用 JavaScript 来运行轨道实验。</noscript>
+  </body>
+</html>

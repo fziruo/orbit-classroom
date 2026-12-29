@@ -1,0 +1,366 @@
+#orbit-studio-cn {
+  --os-comm: color-mix(in srgb, var(--viz-series-1) 79%, var(--foreground));
+  --os-comp: color-mix(in srgb, var(--viz-series-2) 82%, var(--foreground));
+  --os-task: color-mix(in srgb, var(--viz-series-3) 74%, var(--foreground));
+  --os-cross: color-mix(in srgb, var(--viz-series-5) 78%, var(--foreground));
+  --os-label: color-mix(in srgb, var(--background) 94%, transparent);
+  container-type: inline-size;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 10px;
+  color: var(--foreground);
+}
+#orbit-studio-cn [hidden] {
+  display: none !important;
+}
+#orbit-studio-cn .os-row {
+  display: flex;
+  flex-flow: row wrap;
+  align-items: center;
+  gap: 5px 15px;
+}
+#orbit-studio-cn .os-center {
+  justify-content: center;
+  gap: 5px 9px;
+}
+#orbit-studio-cn .os-steps {
+  gap: 6px;
+}
+#orbit-studio-cn .os-routeink {
+  color: var(--os-task);
+  font-size: 1.35em;
+  line-height: 1;
+}
+#orbit-studio-cn .os-c,
+#orbit-studio-cn .os-b {
+  display: inline-block;
+  width: 10px;
+  height: 10px;
+  margin-inline-end: 5px;
+}
+#orbit-studio-cn .os-c {
+  background: var(--os-comm);
+  border-radius: 50%;
+}
+#orbit-studio-cn .os-b {
+  background: var(--os-comp);
+  border-radius: 1px;
+}
+#orbit-studio-cn .os-s,
+#orbit-studio-cn .os-x {
+  display: inline-block;
+  vertical-align: middle;
+  width: 21px;
+  border-top: 2px solid var(--os-comm);
+  margin-inline-end: 6px;
+}
+#orbit-studio-cn .os-x {
+  border-top: 2px dashed var(--os-cross);
+}
+#os-samekey.os-just-b .os-s {
+  border-color: var(--os-comp);
+}
+#os-samekey.os-both .os-s {
+  border-color: var(--muted-foreground);
+}
+#orbit-studio-cn strong,
+#orbit-studio-cn output {
+  font-weight: 500;
+  font-variant-numeric: tabular-nums;
+}
+#os-main {
+  display: grid;
+  grid-template-columns: minmax(0, 1.48fr) minmax(285px, 1fr);
+  gap: 10px 17px;
+  align-items: start;
+}
+#os-main > div {
+  min-width: 0;
+  grid-column: 1/-1;
+}
+#os-main > #os-mapwrap {
+  grid-column: 1;
+  display: grid;
+  gap: 4px;
+  grid-template-columns: minmax(0, 1fr);
+  align-self: center;
+}
+#os-main > #os-params {
+  grid-column: 2;
+  display: grid;
+  gap: 10px;
+  grid-template-columns: minmax(0, 1fr);
+  align-self: center;
+}
+#os-world {
+  position: relative;
+  isolation: isolate;
+  width: 100%;
+  max-width: 550px;
+  aspect-ratio: 1;
+  justify-self: center;
+  overflow: hidden;
+}
+#os-planet {
+  position: absolute;
+  inset: 15%;
+  border-radius: 50%;
+  background: radial-gradient(
+    circle at 32% 25%,
+    color-mix(in srgb, var(--viz-series-1) 6%, var(--background)),
+    color-mix(in srgb, var(--viz-series-1) 17%, var(--background)) 62%,
+    color-mix(in srgb, var(--viz-series-1) 28%, var(--background))
+  );
+  box-shadow:
+    0 0 0 1px color-mix(in srgb, var(--viz-series-1) 40%, transparent),
+    0 0 13px color-mix(in srgb, var(--viz-series-1) 18%, transparent);
+  overflow: hidden;
+}
+#os-planet:after {
+  position: absolute;
+  content: '';
+  inset: 0;
+  background: radial-gradient(
+    circle at 29% 25%,
+    transparent 41%,
+    color-mix(in srgb, var(--foreground) 5%, transparent) 68%,
+    color-mix(in srgb, var(--foreground) 16%, transparent) 93%
+  );
+}
+#os-continent,
+#os-continent svg,
+#os-map {
+  display: block;
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+#os-map {
+  cursor: grab;
+  touch-action: none;
+  user-select: none;
+}
+#os-map:active {
+  cursor: grabbing;
+}
+#orbit-studio-cn .os-pair {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 5px 15px;
+  align-items: end;
+}
+#orbit-studio-cn .os-single .os-pair {
+  grid-template-columns: minmax(0, 1fr);
+}
+#os-metrics > div {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 2px 13px;
+}
+#os-main #os-modes {
+  gap: 6px;
+}
+#os-layers {
+  justify-content: flex-start;
+}
+#os-main #os-params.os-empty {
+  align-self: center;
+}
+#os-main #os-params.os-empty > :not(#os-remark) {
+  display: none;
+}
+#os-params .os-detail {
+  font-variant-numeric: tabular-nums;
+}
+#os-params .os-detail .os-split {
+  font-size: 0.9em;
+}
+#orbit-studio-cn .os-split {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 0 5px;
+}
+#orbit-studio-cn .os-pair .os-split {
+  font-size: var(--font-size-base);
+}
+#orbit-studio-cn .os-field {
+  display: flex;
+  min-width: 0;
+  flex: 1 1 196px;
+  align-items: center;
+  gap: 8px;
+  white-space: nowrap;
+}
+#os-main #os-links {
+  gap: 8px 16px;
+}
+#os-main #os-topo {
+  justify-content: space-between;
+  gap: 4px 12px;
+}
+#os-main #os-inspector {
+  display: grid;
+  gap: 8px;
+}
+#os-main #os-orbit {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  align-items: center;
+  gap: 13px;
+}
+#os-main #os-task {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 9px;
+  border-top: 1px solid var(--border);
+  padding-top: 12px;
+}
+#orbit-studio-cn .os-action {
+  gap: 8px;
+}
+#os-result {
+  margin-inline-start: auto;
+}
+#os-trace {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px 9px;
+}
+#os-trace .os-arrow {
+  color: var(--muted-foreground);
+}
+#os-trace .os-lit {
+  color: var(--os-task);
+  font-weight: 500;
+}
+#os-step {
+  min-height: 1.6em;
+}
+#os-step strong {
+  color: var(--os-task);
+}
+#orbit-studio-cn details[open] > summary {
+  margin-bottom: 9px;
+}
+#os-more[open] > div + div {
+  margin-top: 9px;
+}
+@container (max-width:674px) {
+  #os-main {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 10px;
+  }
+  #os-world {
+    max-width: 445px;
+  }
+  #os-main > #os-params {
+    grid-column: 1;
+    order: 0;
+    padding-block-start: 6px;
+    border-top: 1px solid var(--border);
+  }
+  #os-main.os-service > #os-params {
+    order: 2;
+  }
+  #os-main.os-geometry > #os-params.os-single #os-mainparams {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  #os-result {
+    margin-inline-start: 0;
+  }
+  #os-main #os-links {
+    gap: 7px 10px;
+  }
+  #orbit-studio-cn .os-field {
+    flex-basis: 215px;
+  }
+  #orbit-studio-cn .os-pair {
+    column-gap: 12px;
+  }
+}
+#orbit-studio-cn {
+  --os-aux: color-mix(in srgb, var(--viz-series-4) 76%, var(--foreground));
+}
+#orbit-studio-cn .os-m {
+  display: inline-block;
+  width: 11px;
+  height: 11px;
+  background: var(--os-aux);
+  clip-path: polygon(50% 0, 100% 100%, 0 100%);
+  margin-inline-end: 5px;
+}
+#orbit-studio-cn .os-stack {
+  display: grid;
+  gap: 7px;
+  grid-template-columns: minmax(0, 1fr);
+}
+#orbit-studio-cn .os-grid {
+  display: grid;
+  gap: 7px 10px;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+#orbit-studio-cn .os-field {
+  flex-basis: 200px;
+}
+#os-main #os-params {
+  gap: 9px;
+}
+#os-main #os-mainparams {
+  gap: 3px;
+}
+#os-main #os-modes,
+#os-main #os-chooser {
+  gap: 5px;
+}
+#os-components .os-vrow {
+  display: grid;
+  grid-template-columns: 82px minmax(0, 1fr);
+  align-items: center;
+  gap: 6px;
+}
+#os-main #os-head {
+  gap: 3px 12px;
+}
+#os-main #os-remark,
+#os-main #os-alert,
+#os-main #os-tlebox,
+#os-abs {
+  overflow-wrap: anywhere;
+}
+#os-main #os-mainparams.os-compact {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 4px 16px;
+}
+#os-triples td {
+  overflow-wrap: anywhere;
+  vertical-align: top;
+}
+#os-main #os-metrics {
+  gap: 4px 13px;
+}
+#os-main #os-params,
+#os-main #os-mapwrap {
+  align-self: center;
+}
+#os-main #os-mapwrap {
+  position: relative;
+}
+@container (max-width:674px) {
+  #os-main #os-mapwrap {
+    position: relative;
+  }
+  #os-main #os-mainparams {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 5px 14px;
+  }
+  #os-main #os-params {
+    order: 0;
+  }
+  #os-main.os-service #os-params {
+    order: 2;
+  }
+}

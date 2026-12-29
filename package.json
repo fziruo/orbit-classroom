@@ -1,0 +1,14 @@
+{
+  "name": "orbit-classroom",
+  "version": "1.0.0",
+  "description": "在三维地球上学习轨道参数与 Walker 星座的中文互动课程",
+  "license": "MIT",
+  "private": true,
+  "scripts": {
+    "test": "node --test tests/*.test.js"
+  },
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/fziruo/orbit-classroom.git"
+  }
+}

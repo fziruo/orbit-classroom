@@ -1,0 +1,273 @@
+@import url('components.css');
+:root {
+  --foreground: #142746;
+  --background: white;
+  --muted-foreground: #526681;
+  --border: #dae2ed;
+  --font-size-base: 14px;
+  --viz-series-1: #33bcff;
+  --viz-series-2: #ffac48;
+  --viz-series-3: #29ce96;
+  --viz-series-4: #ff73b5;
+  --viz-series-5: #b38bf6;
+  --blue: #245ede;
+  --red: #b23923;
+  font:
+    15px/1.55 'Segoe UI',
+    'Microsoft YaHei',
+    sans-serif;
+  background: #f3f6fc;
+  color: var(--foreground);
+}
+* {
+  box-sizing: border-box;
+}
+[hidden] {
+  display: none !important;
+}
+body {
+  margin: 0;
+  padding: 0 3% 36px;
+}
+h3 {
+  font-size: 22px;
+  margin: 0;
+}
+body > header,
+main {
+  max-width: 1200px;
+  margin: auto;
+}
+body > header {
+  display: flex;
+  align-items: center;
+  gap: 20px;
+  padding: 17px 0;
+}
+a {
+  text-decoration: none;
+  color: var(--blue);
+}
+.name {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-weight: 700;
+  font-size: 20px;
+  color: var(--foreground);
+  margin-right: auto;
+}
+main {
+  padding: 22px;
+  background: white;
+  border: 1px solid var(--border);
+  border-radius: 17px;
+}
+.form-range {
+  margin: 5px 0 0;
+  accent-color: var(--blue);
+  width: 100%;
+  display: block;
+  height: 25px;
+}
+button,
+input,
+select,
+textarea {
+  font: inherit;
+  min-width: 0;
+}
+.form-check {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  min-height: 35px;
+}
+.form-check input {
+  margin: 0;
+  accent-color: var(--blue);
+  width: 17px;
+  height: 17px;
+}
+.form-check,
+button,
+select,
+input[type='range'],
+summary {
+  cursor: pointer;
+}
+.form-label,
+input:not([type='checkbox']),
+select,
+textarea {
+  display: block;
+  width: 100%;
+}
+input:not([type='range'], [type='checkbox']),
+select,
+.btn,
+textarea {
+  background: white;
+  border: 1px solid #cfd9ed;
+  border-radius: 8px;
+  padding: 7px 10px;
+  font-size: 14px;
+  color: #253e63;
+  max-width: 100%;
+}
+.form-label select,
+.form-label input:not([type='range']) {
+  margin-top: 5px;
+}
+.btn:hover {
+  border-color: var(--blue);
+  color: var(--blue);
+}
+.btn[aria-pressed='true'],
+.btn-primary,
+.btn-primary:hover {
+  background: var(--blue);
+  color: white;
+  border-color: var(--blue);
+}
+.btn:disabled {
+  opacity: 0.52;
+  cursor: default;
+}
+.text-small {
+  font-size: 13px;
+}
+.text-muted {
+  color: var(--muted-foreground);
+}
+.text-destructive {
+  color: var(--red);
+}
+.tabular-nums {
+  font-variant-numeric: tabular-nums;
+}
+.viz-controls {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(245px, 100%), 1fr));
+  gap: 12px 24px;
+}
+details {
+  padding: 10px 0;
+  border-top: 1px solid var(--border);
+}
+table {
+  border-collapse: collapse;
+  width: 100%;
+  table-layout: fixed;
+}
+td,
+th {
+  text-align: left;
+  border-bottom: 1px solid var(--border);
+  padding: 7px 4px;
+}
+th:first-child {
+  width: 18%;
+}
+#imported {
+  margin: 0 0 12px;
+  padding: 12px;
+  background: #eaf3ff;
+  color: #2d5790;
+  border-radius: 8px;
+  font-size: 14px;
+}
+#orbit-studio-cn {
+  --os-comm: #38baff;
+  --os-comp: #ff9d39;
+  --os-aux: #ec73ad;
+  --os-task: #0baf75;
+  --os-cross: #9161ef;
+  gap: 14px;
+}
+#os-world {
+  background: radial-gradient(circle at 50% 50%, #21416b, #0b1933 70%);
+  border-radius: 13px;
+}
+#os-main #os-params {
+  gap: 13px;
+}
+#os-main #os-mainparams.os-compact {
+  gap: 8px 18px;
+}
+#os-planet {
+  box-shadow: 0 0 10px #5299ffb3;
+}
+#os-main #os-mapwrap {
+  gap: 9px;
+}
+#os-main #os-models {
+  width: 100%;
+}
+#os-time {
+  width: 100%;
+}
+#os-tle {
+  font: 13px/1.6 monospace;
+  overflow-wrap: anywhere;
+}
+#os-more[open] > * {
+  margin: 9px 0;
+}
+#os-orbit > label {
+  min-width: 0;
+}
+#os-main #os-orbit {
+  background: #f4f7fc;
+  padding: 10px 13px;
+  border-radius: 10px;
+}
+@media (max-width: 840px) {
+  body {
+    padding-inline: 2%;
+  }
+  main {
+    padding: 14px;
+    font-size: 14px;
+  }
+  .btn {
+    padding: 7px 9px;
+    font-size: 13px;
+  }
+  body > header {
+    font-size: 13px;
+    gap: 12px;
+  }
+  .name {
+    font-size: 17px;
+    gap: 4px;
+  }
+  .name img {
+    width: 27px;
+    height: 27px;
+  }
+  #os-main #os-orbit {
+    padding: 8px 5px;
+  }
+}
+@media (max-width: 460px) {
+  main {
+    padding: 11px;
+  }
+  #os-main #os-orbit {
+    grid-template-columns: 1fr;
+    gap: 9px;
+  }
+  #os-orbit button {
+    justify-self: start;
+  }
+  .form-select {
+    max-width: 100%;
+  }
+  #os-main #os-mainparams.os-compact {
+    column-gap: 12px;
+  }
+  #os-main #os-mapwrap .os-row {
+    gap: 6px;
+  }
+}
