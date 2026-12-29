@@ -1240,3 +1240,59 @@ dialog::backdrop {
     gap: 8px;
   }
 }
+
+#lessonSetup {
+  font-size: 13px;
+  color: #385878;
+  line-height: 1.7;
+  padding: 9px 11px;
+  border-radius: 9px;
+  background: #f2f6fc;
+  margin: 0;
+}
+#lessonSetup b {
+  color: #184a9c;
+}
+#quizNext,
+#crossing {
+  color: var(--blue);
+  font-weight: 600;
+  font-size: 14px;
+}
+#quizNext {
+  margin-top: 12px;
+}
+#quizNext:hover,
+#crossing:hover {
+  text-decoration: underline;
+}
+.step-controls {
+  gap: 7px;
+}
+.step-controls button {
+  font-size: 13px;
+  padding: 7px 3px;
+  gap: 3px;
+  white-space: nowrap;
+}
+.step-controls #goLearn {
+  flex: 1.32;
+  color: #164fc3;
+}
+.step-controls .solid {
+  flex: 1.25;
+}
+.learn {
+  scroll-margin-top: 16px;
+}
+@media (max-width: 375px) {
+  .step-controls button {
+    font-size: 12px;
+  }
+  .step-controls {
+    gap: 4px;
+  }
+  .step-controls svg {
+    width: 12px;
+  }
+}

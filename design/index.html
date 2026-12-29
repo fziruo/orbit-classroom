@@ -16,6 +16,7 @@
     <script defer src="../src/mechanics.js"></script>
     <script defer src="../src/evaluation.js"></script>
     <script defer src="viewer.js"></script>
+    <script defer src="guide.js"></script>
     <script defer src="design.js"></script>
   </head>
   <body>
@@ -43,6 +44,12 @@
         </div>
         <button id="share">分享实验</button>
       </div>
+      <details class="block" id="walkthrough" hidden>
+        <summary>
+          <span>跟做一次　·　用更少的卫星覆盖北纬 70°</span><small>独立练习，不改变你的方案</small>
+        </summary>
+        <div id="tutorial"></div>
+      </details>
       <section class="criteria block" id="spec" hidden>
         <div class="bar">
           <h2>01　定义任务</h2>
@@ -76,6 +83,17 @@
           分钟采样一次。
         </p>
       </details>
+      <div class="carry" id="carry" hidden>
+        <span id="carryText"></span
+        ><button class="quiet" id="restore" type="button">还原示例观测条件</button>
+      </div>
+      <div class="carry" id="preview" hidden>
+        <span>正在试用 48 星组网示例。离开本课会恢复原方案与观测条件。</span>
+        <div class="line">
+          <button id="returnPlan" class="quiet">返回我的方案</button
+          ><button id="keepPlan" class="quiet">保留当前修改</button>
+        </div>
+      </div>
       <section class="lab" id="editor">
         <div id="left">
           <div id="viewport">
@@ -119,7 +137,7 @@
         <aside class="panel" id="panel">
           <div class="bar">
             <h2 id="modelname"></h2>
-            <button class="quiet" id="reset">重置本课</button>
+            <button class="quiet" id="reset">重置构型</button>
           </div>
           <div id="tabs" class="switch"></div>
           <div id="shelltools" class="line">
@@ -134,6 +152,31 @@
           </details>
           <div id="modelstats"></div>
           <div id="example" class="line"></div>
+          <figure id="elevation" hidden>
+            <svg viewBox="0 0 320 132" role="img" aria-labelledby="elevationTitle">
+              <title id="elevationTitle">最低仰角从地面站的当地水平线向上量取</title>
+              <path
+                d="M10 105.16 Q32 104.84 54 105.16 Q185 107 315 131"
+                fill="none"
+                stroke="#bbd0e8"
+                stroke-width="2"
+              />
+              <path d="M10 105 H307" stroke="#6a84a5" stroke-dasharray="4 3" />
+              <path id="elevArc" fill="#cce6ff" stroke="#1761cc" />
+              <g id="elevRay" stroke="#1465bf" stroke-width="2.1">
+                <path d="M32 105 H130" />
+                <circle cx="130" cy="105" r="5" fill="#1465bf" />
+              </g>
+              <circle cx="32" cy="105" r="4" fill="#0f877e" />
+              <text x="11" y="124">地面站</text>
+              <text x="231" y="122">当地水平线</text>
+              <text x="154" y="34" id="elLabel"></text>
+              <text x="154" y="56">蓝线为可见门槛</text>
+            </svg>
+            <figcaption>
+              仰角从地平线往上量。门槛越高，越难看到低空掠过的卫星。图中角度随滑块变化，距离为示意。
+            </figcaption>
+          </figure>
           <div id="hint"></div>
           <div id="warning" role="status" hidden></div>
         </aside>
@@ -158,7 +201,8 @@
           <div class="bar">
             <h3>同条件比较</h3>
             <div id="metricsTab" class="switch">
-              <button data-table="site">地面覆盖</button><button data-table="links">星间网络</button>
+              <button data-table="site">地面覆盖</button
+              ><button data-table="links">星间网络</button>
             </div>
           </div>
           <div class="tablewrap"><table id="numbers"></table></div>
@@ -171,12 +215,12 @@
             计算地球自转。地面站高程为零，仰角达到门限即算可见。地表覆盖半径是沿球面的弧长。
           </p>
           <p>
-            时间覆盖率为至少有一颗卫星可见的采样比例。平均重数含零覆盖时刻。最长中断包含窗口首尾，平均完整间隙仅统计两次可见窗口之间的完整空档。所有时间指标均为采样估计，短事件可能漏掉。
+            时间覆盖率为至少有一颗卫星可见的采样比例。平均重数把所有采样时刻的可见星数相加后求平均，包含零覆盖时刻。最长中断包含窗口首尾，平均完整间隙仅统计两次可见窗口之间的完整空档。所有时间指标均为采样估计，短事件可能漏掉。
           </p>
           <p>
-            星间链路同时要求无遮挡、斜距不超过设定上限。同面连前后星，相邻面连同编号星。Δ 构型首尾按 F
-            错位相连，Star
-            不跨首尾。跨层链路可选，每对层互选最近可达星。全网连通率是任意两星间存在多跳路径的采样比例。平均链长按全部有效边样本统计。
+            星间链路同时要求无遮挡、斜距不超过设定上限。同面连前后星，相邻面连同编号星。Δ 构型首尾按
+            F 错位相连，Star
+            不跨首尾。跨层链路可选，每对层互选最近可达星。全网连通率表示每颗星都能经直接或多跳链路联系其他所有卫星的采样时刻占比。最大连通分量指其中能彼此联系的最大一组卫星。平均链长按全部有效边样本统计。
           </p>
           <p>
             投影和光照仅为教学示意。地面覆盖指单站几何可见性，不含波束容量、干扰与业务调度。网络与覆盖各自计算。未执行完整交会安全、轨道维持或发射可行性分析。
@@ -188,11 +232,17 @@
           <h2>04　写下设计结论</h2>
           <button id="download" class="primary">下载设计报告 ↓</button>
         </div>
-        <p id="verdict"></p>
+        <div class="decision-summary" aria-live="polite">
+          <h3 id="verdict"></h3>
+          <p id="inspection"></p>
+        </div>
+        <p class="fine">
+          几何初检只检查理想圆轨道一圈内的层内及同高度层间星位重合。下方逐项列出任务指标。
+        </p>
         <div id="tests"></div>
         <div class="line verify">
           <button id="verify" class="quiet">用 10 秒步长复核当日与次日</button
-          ><span class="fine">只复核「我的方案」，保持历元时分和其他条件一致。</span>
+          ><span class="fine">只复核「我的方案」。两次试算独立，均从相同初始轨道参数开始。</span>
         </div>
         <div id="verification" class="fine" aria-live="polite"></div>
         <label class="message"
@@ -211,6 +261,7 @@
         <div>
           <h2>设计练习</h2>
           <p id="practiceText"></p>
+          <button class="quiet" id="launchGuide" hidden>先跟做高纬度站练习 ↑</button>
         </div>
         <details id="insight">
           <summary>查看分析提示</summary>

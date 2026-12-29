@@ -129,3 +129,63 @@ test('圆轨道层内间距检查能发现同相极轨重合', () => {
   assert.ok(D.minSpacing(D.shell(6, 4, { i: 90, f: 0 })) < 0.001);
   for (const p of D.examples()) assert.ok(D.minSpacing(p[0]) > 0);
 });
+
+test('高纬度站先判断纬度上限，最大可达纬度不受星数影响', () => {
+  const opts = { ...base, lat: -70 };
+  for (const i of [53, 127]) {
+    const a = D.latitudeBand([D.shell(4, 6, { i })], opts);
+    const b = D.latitudeBand([D.shell(6, 4, { i })], opts);
+    assert.equal(a.outside, true);
+    close(a.limit, b.limit);
+    assert.ok(a.limit > 67.9 && a.limit < 68.1);
+  }
+  const both = D.latitudeBand([D.shell(), D.extra()], opts);
+  assert.equal(both.index, 1);
+  assert.equal(both.outside, false);
+  assert.equal(both.limit, 90);
+});
+test('重合否决总评，即使任务指标在两个历元、不同步长下全部达标', () => {
+  for (const day of [0, 1])
+    for (const dt of [10, 60]) {
+      const opts = {
+        ...base,
+        lat: 70,
+        goal: 30,
+        limit: 75,
+        dt,
+        epoch: base.epoch + 86400000 * day,
+      };
+      const conflict = D.evaluate([D.shell(4, 3, { i: 75, f: 1 })], opts);
+      const assessment = D.assess(conflict, opts);
+      assert.deepEqual(conflict.overlaps, [[1]]);
+      assert.ok(assessment.checks.every(Boolean));
+      assert.equal(assessment.blocked, true);
+      assert.equal(assessment.pass, false);
+      const candidate = D.evaluate([D.shell(4, 3, { i: 75, f: 2 })], opts);
+      assert.equal(D.assess(candidate, opts).pass, true);
+      if (dt === 10) {
+        assert.equal(candidate.coverage.toFixed(2), ['45.05', '45.25'][day]);
+        assert.equal(candidate.longest.toFixed(2), ['16.67', '16.33'][day]);
+      }
+    }
+});
+test('分层检查能区分层内重合、同高层间重合、不同高度与单星', () => {
+  const a = D.shell(1, 1);
+  const identify = (...layers) => D.overlaps(D.prepare(layers, base));
+  assert.deepEqual(identify(a), []);
+  assert.deepEqual(identify(a, { ...a, u: 30 }), []);
+  assert.deepEqual(identify(a, { ...a, h: 560 }), []);
+  assert.deepEqual(identify(a, { ...a }), [[1, 2]]);
+  assert.deepEqual(identify(a, D.shell(4, 3, { i: 75, h: 750 })), [[2]]);
+  // Different inclinations with the same initial u and node meet later at the equator.
+  assert.deepEqual(identify({ ...a, u: 40 }, { ...a, i: 75, u: 40 }), [[1, 2]]);
+  const multi = D.evaluate([a, { ...a }], { ...base, hours: 6 });
+  assert.equal(D.assess(multi, { ...base, goal: 0, limit: 1440 }).pass, false);
+});
+test('任务未达标时不能仅凭没有重合给出通过结论', () => {
+  const data = D.evaluate([D.shell()], base);
+  assert.deepEqual(data.overlaps, []);
+  assert.equal(D.assess(data, base).pass, false);
+  assert.equal(D.assess(data, { ...base, limit: 90 }).pass, true);
+  assert.equal(D.assess(data, { ...base, limit: 90, connected: 80 }).pass, false);
+});

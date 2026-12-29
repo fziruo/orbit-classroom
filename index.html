@@ -26,7 +26,9 @@
           ><span>Orbit Classroom</span></a
         >
         <nav aria-label="主导航">
-          <a class="active" href="index.html" aria-current="page"><i data-icon="book"></i>轨道基础</a>
+          <a class="active" href="index.html" aria-current="page"
+            ><i data-icon="book"></i>轨道基础</a
+          >
           <a class="design-link" href="./design/index.html">星座设计</a>
           <a href="./studio/index.html"><i data-icon="lab"></i>自由实验室</a>
           <button id="dictionary"><i data-icon="library"></i>参数词典</button>
@@ -46,7 +48,7 @@
       <div class="heading">
         <div>
           <div class="kicker" id="eyebrow"></div>
-          <h1 id="question"></h1>
+          <h1 id="question" tabindex="-1"></h1>
         </div>
         <button id="share"><i data-icon="share"></i><span>分享实验</span></button>
       </div>
@@ -113,6 +115,7 @@
             <h2><i data-icon="tune"></i>实验参数</h2>
             <button id="reset"><i data-icon="reset"></i>重置</button>
           </div>
+          <p id="lessonSetup" hidden></p>
           <div id="knobs"></div>
           <label class="check"
             ><input type="checkbox" id="reference" checked /><span>对照初始轨道</span
@@ -123,15 +126,19 @@
             <h3><i data-icon="lamp"></i><span id="notetitle">观察提示</span></h3>
             <p id="observation" aria-live="polite"></p>
           </div>
+          <button type="button" id="crossing" hidden>看卫星从南向北穿过赤道 →</button>
           <div class="step-controls">
             <button id="previous"><i data-icon="back"></i>上一课</button>
+            <button id="goLearn" aria-controls="theory">讲解与自测 ↓</button>
             <button class="solid" id="next"><span>下一课</span><i data-icon="forward"></i></button>
           </div>
         </aside>
       </section>
       <section class="learn">
         <details id="theory">
-          <summary><i data-icon="book"></i><span id="concept"></span><i data-icon="down"></i></summary>
+          <summary>
+            <i data-icon="book"></i><span id="concept"></span><i data-icon="down"></i>
+          </summary>
           <div id="meaning"></div>
         </details>
         <div class="quiz">
@@ -142,6 +149,7 @@
           <p id="quizprompt"></p>
           <div id="answers"></div>
           <p id="explain" role="status" hidden></p>
+          <button type="button" id="quizNext" hidden></button>
         </div>
       </section>
       <section class="route" aria-labelledby="route-title">
@@ -152,7 +160,9 @@
         </div>
         <nav aria-label="进入星座设计篇">
           <a href="design/index.html?lesson=8">第 08 课 · 星地覆盖 →</a>
-          <a href="design/index.html?lesson=9" id="as-plan" hidden>带入当前星座，去第 09 课比较 →</a>
+          <a href="design/index.html?lesson=9" id="as-plan" hidden
+            >带入当前星座，去第 09 课比较 →</a
+          >
         </nav>
       </section>
       <footer>

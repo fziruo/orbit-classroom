@@ -53,12 +53,14 @@
     l,
     b,
     t = 0,
+    crossingEnd = null,
     running = false,
     frame,
     last = 0,
     drag = null,
     toast;
   function stop() {
+    crossingEnd = null;
     running = false;
     cancelAnimationFrame(frame);
     $('play').innerHTML = icon('play');
@@ -96,7 +98,9 @@
             '</p><button data-lesson="' +
             n +
             '">' +
-            (n >= lessons.length ? '打开自由实验室' : '第 ' + (n + 1) + ' 课 · ' + lessons[n].name) +
+            (n >= lessons.length
+              ? '打开自由实验室'
+              : '第 ' + (n + 1) + ' 课 · ' + lessons[n].name) +
             ' →</button></section>',
         )
         .join(''),
@@ -174,7 +178,8 @@
     }
     $('as-plan').hidden = idx < 5;
     $('as-plan').href =
-      'design/index.html?' + new URLSearchParams({ ...l, from: 'course', t: Math.floor(t), lesson: 9 });
+      'design/index.html?' +
+      new URLSearchParams({ ...l, from: 'course', t: Math.floor(t), lesson: 9 });
     $('transfer').href =
       'studio/index.html?' + new URLSearchParams({ ...l, t: Math.floor(t), from: idx + 1 });
   }
@@ -234,6 +239,18 @@
     $('observation').textContent = lesson
       .observe(l, m, origin)
       .replace('空心点表示同一时刻 F = 0 的星位。', ref ? '空心点表示同一时刻 F = 0 的星位。' : '');
+    const setup = $('lessonSetup');
+    setup.hidden = idx < 4;
+    if (idx === 4)
+      setup.innerHTML =
+        '<b>升交点</b>　→ ω ' + l.w + '° →　<b>近地点</b>　→ ν₀ ' + l.u + '° →　<b>初始星位</b>';
+    if (idx === 5)
+      setup.textContent =
+        l.p + ' 面 × 每面 ' + l.s + ' 颗 = ' + m.total + ' 颗。这里 T 表示总星数。';
+    if (idx === 6)
+      setup.textContent =
+        '本课换用固定示例，4 面 × 每面 6 颗。只突出前两面，每步相位差为 360° ÷ 24 = 15°。';
+    $('crossing').hidden = ![1, 2].includes(idx) || l.i === 0 || l.i === 180;
     const parts = [['#53ddff', idx === 6 ? '第 1 面' : idx === 5 ? '轨道面' : '卫星轨道']];
     if (idx <= 2) parts.push(['#ffbf6b', '赤道', true]);
     if (idx === 6) parts.push(['#ffbf6b', '第 2 面']);
@@ -368,6 +385,9 @@
     const [question, answers, correct, explain] = lesson.quiz;
     $('quizprompt').textContent = question;
     $('explain').hidden = true;
+    $('quizNext').hidden = true;
+    $('quizNext').textContent =
+      idx < 6 ? '下一课 · ' + lessons[idx + 1].name + ' →' : '第 08 课 · 星地覆盖 →';
     $('answers').replaceChildren();
     for (const [j, text] of answers.entries()) {
       const el = document.createElement('button');
@@ -384,6 +404,7 @@
           progress();
         }
         $('explain').hidden = false;
+        $('quizNext').hidden = false;
         $('explain').textContent = (ok ? '答对了。' : '再想一想。') + explain;
       };
       $('answers').append(el);
@@ -402,8 +423,10 @@
       for (const k of lesson.fields)
         if (qs.has(k) && Number.isFinite(+qs.get(k))) l[k] = clamped(k, +qs.get(k));
       if (lesson.family && qs.get('kind') === 'star') l.kind = 'star';
-      if (['tilt', 'side', 'north', 'face', 'custom'].includes(qs.get('view'))) view = qs.get('view');
-      if (['1', '30', '120', '300', '600'].includes(qs.get('rate'))) $('rate').value = qs.get('rate');
+      if (['tilt', 'side', 'north', 'face', 'custom'].includes(qs.get('view')))
+        view = qs.get('view');
+      if (['1', '30', '120', '300', '600'].includes(qs.get('rate')))
+        $('rate').value = qs.get('rate');
       $('reference').checked = qs.get('ref') !== '0';
       t = clamp(Number(qs.get('t')) || 0, 0, 86400);
     }
@@ -418,17 +441,27 @@
     document.title = lesson.name + ' · 轨道教室';
     $('concept').textContent = lesson.concept;
     $('meaning').innerHTML =
-      '<p>' + lesson.text[0] + '</p><code>' + lesson.formula + '</code><p>' + lesson.text[1] + '</p>';
+      '<p>' +
+      lesson.text[0] +
+      '</p><code>' +
+      lesson.formula +
+      '</code><p>' +
+      lesson.text[1] +
+      '</p>';
     $('theory').open = false;
     $('previous').disabled = idx === 0;
     $('next').querySelector('span').textContent = idx === 6 ? '08 星地覆盖' : '下一课';
-    if (canvas.clientWidth < 500 && !init && !reset) window.scrollTo(0, 0);
+
     controls();
     quiz();
     progress();
     refresh();
     const menu = $('lessons'),
       sel = menu.children[idx];
+    if (!init && !reset) {
+      $('question').focus({ preventScroll: true });
+      window.scrollTo({ top: 0, behavior: 'instant' });
+    }
     menu.scrollLeft = sel.offsetLeft - menu.offsetLeft - (menu.clientWidth - sel.offsetWidth) / 2;
   }
   lessons.forEach((item, n) => {
@@ -444,6 +477,13 @@
       location.href = 'design/index.html?lesson=8';
     }
   };
+  $('goLearn').onclick = () => {
+    stop();
+    $('theory').open = true;
+    $('theory').querySelector('summary').focus({ preventScroll: true });
+    $('theory').scrollIntoView({ block: 'start' });
+  };
+  $('quizNext').onclick = () => $('next').click();
   $('previous').onclick = () => openLesson(idx - 1);
   $('reference').onchange = refresh;
   $('reset').onclick = () => openLesson(idx, false, true);
@@ -475,8 +515,9 @@
     if (now - last >= 24) {
       t += (Math.min(150, now - last) * Number($('rate').value)) / 1000;
       last = now;
-      if (t >= +$('time').max) {
-        t = +$('time').max;
+      const until = crossingEnd ?? +$('time').max;
+      if (t >= until) {
+        t = until;
         stop();
         remember();
       }
@@ -496,6 +537,20 @@
     running = true;
     last = performance.now();
     frame = requestAnimationFrame(animate);
+  };
+  $('crossing').onclick = () => {
+    stop();
+    // In these two circular lessons u is measured from the ascending node.
+    const nodeTime = Orbit.metrics(l).period * (1 - l.u / 360);
+    t = nodeTime - 120;
+    if (idx === 1) setView('side');
+    else free(l.o, 0);
+    $('rate').value = '30';
+    redraw();
+    remember();
+    $('viewport').scrollIntoView({ block: 'center' });
+    crossingEnd = nodeTime + 120;
+    $('play').click();
   };
   function free(yaw, lat) {
     scene.yaw = Orbit.wrap(yaw + 180) - 180;
@@ -521,7 +576,9 @@
     remember();
   };
   canvas.onkeydown = (e) => {
-    const dir = { ArrowLeft: [-8, 0], ArrowRight: [8, 0], ArrowUp: [0, 8], ArrowDown: [0, -8] }[e.key];
+    const dir = { ArrowLeft: [-8, 0], ArrowRight: [8, 0], ArrowUp: [0, 8], ArrowDown: [0, -8] }[
+      e.key
+    ];
     if (dir) {
       e.preventDefault();
       free(scene.yaw + dir[0], scene.lat + dir[1]);

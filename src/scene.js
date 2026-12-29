@@ -141,7 +141,10 @@
               ghost,
             );
             if (!ghost && !p && a.e) {
-              labels.push([at(a.w * rad), '近地点', orange], [at(a.w * rad + PI), '远地点', orange]);
+              labels.push(
+                [at(a.w * rad), '近地点', orange],
+                [at(a.w * rad + PI), '远地点', orange],
+              );
             }
             if (!ghost && !p && lesson === 2) labels.push([at(0), '升交点 Ω', cyan]);
           }
@@ -294,13 +297,19 @@
           [0, -sy * 2],
           [0, sy * 2],
         ]) {
-          const x = clamp(q[0] + dx * (w * 0.5 + (pin ? 22 : 11)), -x0 + w * 0.5 + 5, x0 - w * 0.5 - 5);
+          const x = clamp(
+            q[0] + dx * (w * 0.5 + (pin ? 22 : 11)),
+            -x0 + w * 0.5 + 5,
+            x0 - w * 0.5 - 5,
+          );
           const y = clamp(
             q[1] + dy * (h * 0.5 + (pin ? 17 : 6)),
             -y0 + h * 0.5 + 48,
             y0 - h * 0.5 - 34,
           );
-          if (used.some((b) => abs(x - b.x) < (w + b.w) / 2 + 4 && abs(y - b.y) < (h + b.h) / 2 + 4))
+          if (
+            used.some((b) => abs(x - b.x) < (w + b.w) / 2 + 4 && abs(y - b.y) < (h + b.h) / 2 + 4)
+          )
             continue;
           if (abs(x - q[0]) < w * 0.5 && abs(y - q[1]) < h * 0.5 + 2) continue;
           box = { x, y, w, h };
@@ -327,6 +336,36 @@
         c.fillText(text, x, y + 0.7);
       }
       const primary = dots.find((d) => !d.ghost);
+      if ((lesson === 1 || lesson === 2) && !blocked(primary.q)) {
+        const q = primary.q;
+        if (lesson === 1 && q[2] >= 0) {
+          const foot = q.map((x) => (x * R) / (R + l.h));
+          c.save();
+          c.strokeStyle = '#b9efdc';
+          c.setLineDash([3, 3]);
+          c.lineWidth = 1.3;
+          c.beginPath();
+          c.moveTo(q[0], q[1]);
+          c.lineTo(foot[0], foot[1]);
+          c.stroke();
+          c.restore();
+          disc(foot, 3, '#85f2be', '#16454f');
+          if (hypot(q[0] - foot[0], q[1] - foot[1]) > 9) tag(foot, '星下点', '#85f2be', -1);
+        }
+        c.save();
+        c.translate(q[0], q[1]);
+        c.rotate(primary.ang);
+        c.strokeStyle = cyan;
+        c.lineWidth = 2;
+        c.beginPath();
+        c.moveTo(10, 0);
+        c.lineTo(29, 0);
+        c.lineTo(23, -4);
+        c.moveTo(29, 0);
+        c.lineTo(23, 4);
+        c.stroke();
+        c.restore();
+      }
       if (l.p === 1 && !blocked(primary.q)) {
         const value =
           lesson === 0
@@ -334,7 +373,7 @@
             : lesson === 1
               ? 'i = ' + l.i + '°'
               : lesson === 3 || lesson === 4
-                ? Math.round(metrics(l, t).altitude) + ' km'
+                ? '当前 ' + Math.round(metrics(l, t).altitude) + ' km'
                 : '卫星';
         tag(primary.q, value, cyan, 1, true);
       }
@@ -345,7 +384,10 @@
         c.fillText('卫星被地球遮挡', 0, r * 0.72);
       }
       for (const [q, text, color] of labels) {
-        if (blocked(q) || (!blocked(primary.q) && hypot(q[0] - primary.q[0], q[1] - primary.q[1]) < 17))
+        if (
+          blocked(q) ||
+          (!blocked(primary.q) && hypot(q[0] - primary.q[0], q[1] - primary.q[1]) < 17)
+        )
           continue;
         disc(q, 2.8, color, '#061932', 1);
         tag(q, text, color);

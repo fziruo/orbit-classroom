@@ -22,6 +22,11 @@
     connected: 0,
     epoch,
   };
+  const missions = {
+    standard: { ...conditions },
+    polar: { ...conditions, lat: 70, goal: 30, limit: 75 },
+    net: { ...conditions, budget: 48, connected: 95, goal: 90, limit: 20 },
+  };
   function shell(p = 4, s = 6, overrides = {}) {
     return {
       kind: 'delta',
@@ -46,10 +51,22 @@
   function footprint(h, el) {
     return acos(clamp((R * cos(rad * el)) / (R + h), -1, 1)) - el * rad;
   }
+  // A necessary latitude bound, independent of phase, population and longitude.
+  function latitudeBand(plan, opts) {
+    const bands = plan.map((l, index) => {
+      const track = min(l.i, 180 - l.i);
+      const half = footprint(l.h, opts.el) / rad;
+      return { index, track, half, limit: min(90, track + half) };
+    });
+    const best = bands.reduce((a, b) => (a.limit >= b.limit ? a : b));
+    return { ...best, outside: abs(opts.lat) > best.limit + 1e-9 };
+  }
   function gmst(time) {
     const d = time / 86400000 - 10957.5,
       T = d / 36525;
-    return O.wrap(280.46061837 + 360.98564736629 * d + 0.000387933 * T * T - T ** 3 / 38710000) * rad;
+    return (
+      O.wrap(280.46061837 + 360.98564736629 * d + 0.000387933 * T * T - T ** 3 / 38710000) * rad
+    );
   }
   function station(lat, lon) {
     return [cos(lat * rad) * cos(lon * rad), cos(lat * rad) * sin(lon * rad), sin(lat * rad)];
@@ -142,7 +159,8 @@
       s = sin(t * n.rate);
     return [
       O.wrap(
-        (atan2(n.A[1] * c + n.B[1] * s, n.A[0] * c + n.B[0] * s) - gmst(opts.epoch + t * 1000)) / rad +
+        (atan2(n.A[1] * c + n.B[1] * s, n.A[0] * c + n.B[0] * s) - gmst(opts.epoch + t * 1000)) /
+          rad +
           180,
       ) - 180,
       asin(clamp(n.A[2] * c + n.B[2] * s, -1, 1)) / rad,
@@ -152,7 +170,9 @@
     return atan2(n.r * n.dot - R, n.r * sqrt(max(0, 1 - n.dot * n.dot))) / rad;
   }
   function distance2(a, b) {
-    return (a.r * a.x - b.r * b.x) ** 2 + (a.r * a.y - b.r * b.y) ** 2 + (a.r * a.z - b.r * b.z) ** 2;
+    return (
+      (a.r * a.x - b.r * b.x) ** 2 + (a.r * a.y - b.r * b.y) ** 2 + (a.r * a.z - b.r * b.z) ** 2
+    );
   }
   function allowed(a, b, d2, limit2) {
     return d2 > 1e-6 && d2 <= limit2 && d2 < (a.horizon + b.horizon) ** 2;
@@ -282,6 +302,7 @@
     return {
       ...data,
       N,
+      overlaps: overlaps(m),
       netBins,
       connected: N > 1 ? (100 * connected) / frames : null,
       component: N > 1 ? (100 * largest) / N / frames : null,
@@ -309,6 +330,47 @@
       }
     return (R + l.h) * sqrt(max(0, 2 - 2 * q));
   }
+  // Same-radius circular trajectories have a common angular frequency.
+  // The squared separation for a cross-layer pair is |dA cos(nt) + dB sin(nt)|² r².
+  // Its minimum is the smaller eigenvalue of the 2 by 2 Gram matrix times r².
+  const toleranceKm = 0.001;
+  function coincident(a, b) {
+    let aa = 0,
+      bb = 0,
+      ab = 0;
+    for (let k = 0; k < 3; k++) {
+      const x = a.A[k] - b.A[k],
+        y = a.B[k] - b.B[k];
+      aa += x * x;
+      bb += y * y;
+      ab += x * y;
+    }
+    return ((aa + bb - hypot(aa - bb, 2 * ab)) * a.r * a.r) / 2 < toleranceKm ** 2;
+  }
+  function overlaps({ plan, groups, nodes }) {
+    const hits = [];
+    for (const [k, layer] of plan.entries()) {
+      if (minSpacing(layer) < toleranceKm) hits.push([k + 1]);
+      const group = groups[k];
+      for (let j = 0; j < k; j++) {
+        const other = groups[j];
+        if (group.r !== other.r) continue;
+        pairs: for (let a = group.start; a < group.end; a++)
+          for (let b = other.start; b < other.end; b++)
+            if (coincident(nodes[a], nodes[b])) {
+              hits.push([j + 1, k + 1]);
+              break pairs;
+            }
+      }
+    }
+    return hits;
+  }
+  // Keep individual thresholds for feedback even if the geometry vetoes a design.
+  function assess(data, opts) {
+    const checks = criteria(data, opts);
+    const blocked = data.overlaps.length > 0;
+    return { checks, blocked, pass: !blocked && checks.every(Boolean) };
+  }
   function criteria(data, opts) {
     return [
       data.N <= opts.budget,
@@ -322,8 +384,12 @@
     extra,
     single,
     conditions,
+    missions,
     examples,
     footprint,
+    latitudeBand,
+    overlaps,
+    assess,
     gmst,
     prepare,
     propagate,
