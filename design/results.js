@@ -81,24 +81,33 @@ window.createDesignResults = function (bindings) {
       .map((x) => '<span>+' + num(x * opts.hours) + ' h</span>')
       .join('');
   }
-  function showTable({ n, plans, results, choice, table }) {
+  function showTable({ n, plans, results, choice, table, opts }) {
     if (n === 8) return;
     all('[data-table]').forEach((x) => on(x, x.dataset.table === table));
     const network = table === 'links';
     const head = network
       ? ['全网连通率', '平均最大分量', '平均链长 km', '最长链路 km']
-      : ['时间覆盖率', '平均重数', '≥ 2 星占比', '最长中断 min', '完整间隙均值 min'];
+      : opts.area
+        ? ['本站覆盖率', '本站最长中断 min', '区域平均覆盖率', '区域最低覆盖率']
+        : ['时间覆盖率', '平均重数', '≥ 2 星占比', '最长中断 min', '完整间隙均值 min'];
     const body = results
       .map((r, j) => {
         const cells = network
           ? [percent(r.connected), percent(r.component), num(r.linkMean, 0), num(r.maxLink, 0)]
-          : [
-              percent(r.coverage),
-              meanCount(r.mean, 2),
-              percent(r.multi),
-              num(r.longest, 2),
-              num(r.meanGap, 2),
-            ];
+          : opts.area
+            ? [
+                num(r.coverage, 2) + '%',
+                num(r.longest, 2),
+                num(r.region.mean, 2) + '%',
+                num(r.region.minimum, 2) + '%',
+              ]
+            : [
+                percent(r.coverage),
+                meanCount(r.mean, 2),
+                percent(r.multi),
+                num(r.longest, 2),
+                num(r.meanGap, 2),
+              ];
         return (
           '<tr class="' +
           (j === choice ? 'chosen' : '') +
@@ -125,7 +134,47 @@ window.createDesignResults = function (bindings) {
     all('[data-row]').forEach((el) => (el.onclick = () => pick(+el.dataset.row)));
     $('caption').textContent = network
       ? '全网连通率按每 5 分钟的连通状态统计。平均最大分量为最大连通分量所含星数占比的时间平均。无可用链路时链长显示为 —。'
-      : '可见时段按站点统计，分母为整个观测窗口。完整间隙不含窗口两端，若没有完整间隙则显示 —。';
+      : opts.area
+        ? '时间条只显示科考站。区域平均和最低覆盖率由海域内所有网格中心分别统计。'
+        : '可见时段按站点统计，分母为整个观测窗口。完整间隙不含窗口两端，若没有完整间隙则显示 —。';
+  }
+  function brief(opts, checks) {
+    const { latitude, longitude, bounds, dateStr } = DesignReport;
+    const box = Coverage.extent(opts.area);
+    $('missionText').textContent =
+      '为科考站（' +
+      latitude(opts.lat) +
+      '，' +
+      longitude(opts.lon) +
+      '）和周边海域设计一套星座。航区为 ' +
+      bounds(opts.area) +
+      '，每个 5° × 5° 格子的中心都要达到区域下限，共 ' +
+      box.cols * box.rows +
+      ' 个格点。';
+    $('requirements').replaceChildren(
+      ...checks.map((check) => {
+        const item = document.createElement('span');
+        item.textContent = check.name + ' ' + check.target;
+        return item;
+      }),
+    );
+    $('missionSettings').textContent =
+      dateStr(opts).replace('T', ' ') +
+      ' UTC 起，观测 ' +
+      opts.hours +
+      ' 小时，最低仰角 ' +
+      opts.el +
+      '°，每 ' +
+      opts.dt +
+      ' 秒采样。只考查几何覆盖。比较一套备选排布，通过几何初检和两日复核后，写下取舍理由。';
+  }
+  function progress({ results, opts }, review) {
+    if (!opts.area) return;
+    const status = Design.assess(results[3], opts);
+    $('progress').textContent =
+      '毕业挑战　·　' +
+      DesignReport.challengeStatus(status, review, $('argument').value) +
+      '。设计理由请自行核对，系统只检查是否填写。';
   }
   function verdict({ plans, choice, results, opts }) {
     const r = results[3],
@@ -137,9 +186,16 @@ window.createDesignResults = function (bindings) {
       '　·　我的方案 ' +
       layout(plans[3]) +
       (choice !== 3 ? '（上方正在查看基准 ' + names[choice] + '）' : '');
-    $('inspection').textContent =
-      (status.blocked ? '' : '几何初检未发现星位重合。') +
-      DesignLessons.guidance(r, status, plans[3], opts);
+    if (opts.area) brief(opts, checks);
+    $('inspection').textContent = opts.area
+      ? (status.blocked
+          ? DesignReport.overlapMessage(r.overlaps) + '。'
+          : '几何初检未发现星位重合。') +
+        '海域内最低覆盖率出现在 ' +
+        DesignReport.cellName(r.region.weakest) +
+        '。'
+      : (status.blocked ? '' : '几何初检未发现星位重合。') +
+        DesignLessons.guidance(r, status, plans[3], opts);
     $('tests').classList.toggle('blocked', status.blocked);
     $('verification').classList.toggle('blocked', status.blocked);
     $('download').textContent = status.blocked ? '下载待修改的报告 ↓' : '下载设计报告 ↓';
@@ -228,5 +284,5 @@ window.createDesignResults = function (bindings) {
     showTable(state);
     if (n === 12) verdict(state);
   }
-  return { strips, showTable, showResults };
+  return { strips, showTable, showResults, progress };
 };

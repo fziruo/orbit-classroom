@@ -6,7 +6,8 @@
     all = (s) => Array.from(document.querySelectorAll(s));
   const { course, latitudeHint, explain } = DesignLessons;
   const {
-    storageKey,
+    keyFor,
+    isChallenge,
     field,
     conds,
     goals,
@@ -59,26 +60,44 @@
   const canLock = () => experiment.plans[3].length === 1 && total(experiment.plans[3][0]) === 24;
   const on = (el, flag) => el.setAttribute('aria-pressed', String(flag));
   const panel = createDesignResults({ pick, seek, $, all, on });
+  const atlas = createAtlas({ $, all, on, save, pick });
   const resultState = () => ({ ...experiment, results, perLayer, table });
-  function hydrate(shared) {
+  const drafts = new Map();
+  const challenging = () => !!experiment.opts.area;
+  function hydrate(shared, query = new URLSearchParams(location.search)) {
     let saved;
     if (!shared) {
       try {
-        saved = JSON.parse(localStorage.getItem(storageKey));
+        saved = JSON.parse(localStorage.getItem(keyFor(isChallenge(query))));
       } catch {}
     }
-    experiment = restore(new URLSearchParams(location.search), shared, saved);
+    experiment = restore(query, shared, saved);
     locked = experiment.n === 9 && canLock();
   }
   function link(stage = experiment.n, idx = experiment.choice) {
-    return share(snapshot(experiment), stage, idx);
+    const data = snapshot(experiment);
+    data.map = { ...data.map, ...atlas.view() };
+    return share(data, stage, idx);
   }
   function save() {
     try {
       // A temporary network demonstration must never replace a student's saved work.
       if (preview) return;
-      localStorage.setItem(storageKey, JSON.stringify(snapshot(experiment)));
+      localStorage.setItem(keyFor(challenging()), JSON.stringify(snapshot(experiment)));
     } catch {}
+  }
+  function swapDraft(toChallenge) {
+    if (toChallenge === challenging()) return;
+    if (dirty) simulate();
+    save();
+    drafts.set(challenging(), { experiment, undo, validations, argument: $('argument').value });
+    const draft = drafts.get(toChallenge);
+    if (draft) experiment = draft.experiment;
+    else hydrate(null, new URLSearchParams('lesson=12' + (toChallenge ? '&challenge=1' : '')));
+    undo = draft?.undo ?? null;
+    validations = draft?.validations ?? null;
+    $('verification').textContent = validations?.text.join('\n') || '';
+    $('argument').value = draft?.argument || '';
   }
   function notify(msg) {
     clearTimeout(noteTimer);
@@ -216,13 +235,17 @@
     }
     const warn = [];
     const hits = D.overlaps(model);
-    if (hits.length) warn.push(overlapMessage(hits) + '。请调整 F 或排布，当前构型需修改。');
+    if (hits.length)
+      warn.push(
+        overlapMessage(hits) + (challenging() ? '。' : '。请调整 F 或排布，当前构型需修改。'),
+      );
     const unreachable = latitudeHint(p, experiment.opts);
-    if (unreachable) warn.push(unreachable);
+    if (unreachable && !challenging()) warn.push(unreachable);
     if (p.some((v) => v.p > 1 && (v.i === 0 || v.i === 180)))
       warn.push('赤道轨道无法用升交点赤经区分多个轨道面。');
     if (new Set(p.map((v) => v.h)).size < p.length) warn.push('有壳层同高，还需另外评估交会风险。');
-    $('hint').textContent = explain(experiment, locked, preview);
+    $('hint').hidden = challenging();
+    $('hint').textContent = challenging() ? '' : explain(experiment, locked, preview);
     $('warning').hidden = !warn.length;
     $('warning').textContent = warn.join(' ');
     draw();
@@ -233,6 +256,7 @@
       ...conds.map((k) => experiment.opts[k]),
       experiment.opts.cross,
       experiment.opts.epoch,
+      experiment.opts.area,
     ]);
     if (!cache.has(key)) {
       if (cache.size >= 16) cache.delete(cache.keys().next().value);
@@ -250,7 +274,10 @@
     dirty = 0;
     results = experiment.n === 8 ? [cached(experiment.solo)] : experiment.plans.map(cached);
     perLayer = experiment.n === 10 && active().length > 1 ? active().map((l) => cached([l])) : [];
-    panel.showResults(resultState());
+    const state = resultState();
+    panel.showResults(state);
+    atlas.show(state);
+    panel.progress(state, validations);
     save();
   }
   function update(immediate = false) {
@@ -287,7 +314,7 @@
     $('restore').textContent =
       experiment.n === 12 ? '恢复默认观测（35°N，10°）' : '还原示例观测条件';
     const carry = experiment.n > 8 && experiment.origin && !preview && !changed.length;
-    $('carry').hidden = !!preview || (!changed.length && !carry);
+    $('carry').hidden = challenging() || !!preview || (!changed.length && !carry);
     $('restore').hidden = !changed.length;
     $('carryText').textContent =
       (experiment.origin ? experiment.origin + '。' : '') +
@@ -546,7 +573,7 @@
     };
     if (!own())
       action('用 ' + names[experiment.choice] + ' 替换我的方案', () => replacePlan(copy(p)));
-    else if (experiment.n >= 10) {
+    else if (experiment.n >= 10 && !challenging()) {
       if (experiment.n === 10) {
         action('试北纬 70°', () => {
           experiment.opts.lat = 70;
@@ -582,6 +609,7 @@
     preview = {
       plan: experiment.plans[3],
       opts: { ...experiment.opts },
+      atlas: { ...experiment.atlas },
       undo,
       origin: experiment.origin,
     };
@@ -598,6 +626,7 @@
     if (!keep) {
       experiment.plans[3] = preview.plan;
       experiment.opts = preview.opts;
+      experiment.atlas = preview.atlas;
       undo = preview.undo;
       experiment.origin = preview.origin;
     } else {
@@ -624,7 +653,9 @@
     if (dirty) simulate();
     validations = validateWindow(experiment.plans[3], experiment.opts, results[3]);
     $('verification').textContent = validations.text.join('\n');
+    panel.progress(resultState(), validations);
   };
+  $('argument').oninput = () => panel.progress(resultState(), validations);
   function downloadReport() {
     if (dirty) simulate();
     const { text, filename } = report({
@@ -633,6 +664,7 @@
       opts: experiment.opts,
       validations,
       msg: $('argument').value.trim(),
+      region: atlas.reportRegion(experiment.plans[3]),
       link: link(12, 3),
     });
     const url = URL.createObjectURL(new Blob([text], { type: 'text/markdown;charset=utf-8' }));
@@ -642,8 +674,13 @@
     a.click();
     setTimeout(() => URL.revokeObjectURL(url), 2000);
   }
-  function page(step, init = false) {
+  function page(step, init = false, shared = null) {
     stop();
+    if (challenging() && step !== 12) swapDraft(false);
+    if (experiment.n !== step) {
+      experiment.atlas.metric = 'coverage';
+      experiment.atlas.cell = null;
+    }
     experiment.n = step;
     if (!init) {
       const reverting = !!preview;
@@ -656,25 +693,45 @@
       locked = step === 9 && canLock();
       experiment.t = 0;
       try {
-        history.replaceState(null, '', '?lesson=' + step);
+        history.replaceState(null, '', '?lesson=' + step + (challenging() ? '&challenge=1' : ''));
       } catch {}
     }
     const entry = course[experiment.n - 8];
-    document.title = entry.name + ' · 轨道教室';
-    $('title').textContent = entry.title;
+    const challenge = challenging();
+    document.title = (challenge ? '毕业挑战' : entry.name) + ' · 轨道教室';
+    $('title').textContent = challenge ? '为科考站和周边海域设计星座' : entry.title;
     $('kicker').textContent = '星座设计篇　·　' + pad(experiment.n) + ' / 12　·　' + entry.name;
-    $('intro').textContent = entry.intro;
+    $('intro').textContent = challenge
+      ? '这次由你决定轨道参数和星座排布。按照任务书检验方案，用数据说明选择。'
+      : entry.intro;
     $('practiceText').textContent = entry.practice;
     $('answer').textContent = entry.answer;
-    $('walkthrough').hidden = experiment.n < 11;
-    $('walkthrough').open = experiment.n >= 11 && init && params.get('guide') === '1';
+    $('walkthrough').hidden = experiment.n < 11 || challenge;
+    $('walkthrough').open = !$('walkthrough').hidden && init && params.get('guide') === '1';
     $('launchGuide').hidden = experiment.n < 11;
-    $('decision').hidden = $('spec').hidden = experiment.n !== 12;
+    $('decision').hidden = $('tracks').hidden = experiment.n !== 12;
+    $('spec').hidden = experiment.n !== 12 || challenge;
+    $('brief').hidden = $('progress').hidden = !challenge;
+    $('conditions').hidden = $('practice').hidden = challenge;
+    on($('regular'), !challenge);
+    on($('independent'), challenge);
+    $('argument').placeholder = challenge
+      ? '与哪套排布比较？引用科考站和海域格点的数据，说明方案取舍与两日复核结果。'
+      : '我选择哪一种构型？与基准方案相比，哪项指标改善了，代价是什么？结论对哪些条件敏感？';
+    atlas.reset(
+      experiment,
+      init ? (params.get('map') === '1' ? true : shared?.map?.open) : undefined,
+      shared?.map?.layer,
+    );
     $('insight').open = false;
     $('offsets').open = false;
     $('prev').textContent = experiment.n === 8 ? '← 07 相位因子' : '← 上一课';
     $('next').textContent =
-      experiment.n === 12 ? '查看设计结论 ↓' : '下一课 · ' + course[experiment.n - 7].name + ' →';
+      experiment.n === 12
+        ? challenge
+          ? '返回设计练习'
+          : '进入毕业挑战 →'
+        : '下一课 · ' + course[experiment.n - 7].name + ' →';
     all('#lessons button').forEach((e, j) =>
       e.setAttribute('aria-current', j === experiment.n - 8 ? 'step' : 'false'),
     );
@@ -698,6 +755,13 @@
     update(true);
     if (!init) window.scrollTo({ top: 0, behavior: 'instant' });
   }
+  function chooseTrack(challenge) {
+    if (challenging() === challenge) return;
+    swapDraft(challenge);
+    page(12);
+  }
+  $('regular').onclick = () => chooseTrack(false);
+  $('independent').onclick = () => chooseTrack(true);
   for (const [k, item] of course.entries()) {
     const b = document.createElement('button');
     b.innerHTML = '<b>' + pad(k + 8) + '</b>' + item.name;
@@ -827,7 +891,7 @@
     else page(experiment.n - 1);
   };
   $('next').onclick = () => {
-    if (experiment.n === 12) $('decision').scrollIntoView({ block: 'center' });
+    if (experiment.n === 12) chooseTrack(!challenging());
     else page(experiment.n + 1);
   };
   const sky = $('sky');
@@ -881,10 +945,11 @@
     $('spec').scrollIntoView({ block: 'start' });
     $('opt-budget').focus({ preventScroll: true });
   });
-  hydrate(readShare(location.hash));
+  const initialShare = readShare(location.hash);
+  hydrate(initialShare);
   setNumberFields('settings', conds);
   setNumberFields('goals', goals);
-  page(experiment.n, true);
+  page(experiment.n, true, initialShare);
   // Opening another experiment on this same lesson is a fragment navigation.
   // The browser does not reload the script, so restore the new state explicitly.
   window.addEventListener('hashchange', () => {
@@ -892,8 +957,9 @@
     if (!shared || shared.stage !== experiment.n) return;
     preview = null;
     undo = null;
+    $('argument').value = '';
     hydrate(shared);
-    page(experiment.n, true);
+    page(experiment.n, true, shared);
     notify('已载入链接中的实验参数');
   });
   new ResizeObserver(() => {

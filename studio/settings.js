@@ -246,7 +246,10 @@
           return {
             state,
             design: true,
-            home: '../design/index.html?lesson=' + numeric(d.n, 8, 12, 12),
+            home:
+              '../design/index.html?lesson=' +
+              numeric(d.n, 8, 12, 12) +
+              (d.n === 12 && d.challenge === true ? '&challenge=1' : ''),
           };
         }
       } catch {}

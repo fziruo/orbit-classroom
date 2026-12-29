@@ -111,5 +111,6 @@
       ctx.restore();
     }
   }
+  Globe.texture = image;
   window.EarthGlobe = Globe;
 })();

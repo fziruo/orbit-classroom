@@ -4,6 +4,7 @@
   'use strict';
   const isNode = typeof module === 'object' && module.exports;
   const O = isNode ? require('./mechanics.js') : root.Orbit;
+  const { Grid } = isNode ? require('./coverage.js') : root.Coverage;
   const { toleranceKm, allowed, layerPairs, crossPairs } = isNode
     ? require('./topology.js')
     : root.Topology;
@@ -30,6 +31,18 @@
     standard: { ...conditions },
     polar: { ...conditions, lat: 70, goal: 30, limit: 75 },
     net: { ...conditions, budget: 48, connected: 95, goal: 90, limit: 20 },
+  };
+  // An independent exercise. Only the learner's constellation can change.
+  const challenge = {
+    ...conditions,
+    lat: -52.5,
+    lon: 157.5,
+    el: 15,
+    goal: 60,
+    limit: 15,
+    ceiling: 900,
+    area: { south: -65, north: -45, west: 140, east: 170 },
+    floor: 50,
   };
   function reviewConditions(opts, day) {
     return { ...opts, dt: 10, epoch: opts.epoch + day * 86400000 };
@@ -242,11 +255,20 @@
       meanGap: inner.length ? inner.reduce((s, [a, b]) => s + b - a, 0) / inner.length / 60 : null,
     };
   }
+  function* groundSamples(model) {
+    const { dt, hours } = model.opts;
+    for (let k = 0; k < (hours * 3600) / dt; k++) yield propagate(model, (k + 0.5) * dt);
+  }
   function evaluate(plan, opts) {
     const m = prepare(plan, opts),
       T = opts.hours * 3600;
     const bins = new Uint16Array(T / opts.dt);
-    for (let k = 0; k < bins.length; k++) bins[k] = propagate(m, (k + 0.5) * opts.dt);
+    const grid = opts.area ? new Grid(opts.dt, opts.area) : null;
+    let sample = 0;
+    for (const visible of groundSamples(m)) {
+      bins[sample++] = visible;
+      if (grid) grid.add(m.nodes);
+    }
     const data = summarize(bins, opts.dt),
       N = m.nodes.length;
     let largest = 0,
@@ -269,6 +291,8 @@
     return {
       ...data,
       N,
+      height: Math.max(...plan.map((l) => l.h)),
+      region: grid?.summary(opts.area),
       overlaps: overlaps(m),
       netBins,
       connected: N > 1 ? (100 * connected) / frames : null,
@@ -323,6 +347,7 @@
       data.coverage + 1e-8 >= opts.goal,
       data.longest <= opts.limit,
       opts.connected === 0 || (data.connected !== null && data.connected + 1e-8 >= opts.connected),
+      ...(opts.area ? [data.height <= opts.ceiling, data.region.minimum + 1e-8 >= opts.floor] : []),
     ];
   }
   const api = {
@@ -332,6 +357,8 @@
     conditions,
     reviewConditions,
     missions,
+    challenge,
+    groundSamples,
     examples,
     footprint,
     latitudeBand,

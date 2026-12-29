@@ -3,7 +3,10 @@
   'use strict';
   const isNode = typeof module === 'object' && module.exports;
   const D = isNode ? require('../src/evaluation.js') : root.Design;
+  const C = isNode ? require('../src/coverage.js') : root.Coverage;
   const storageKey = 'orbit-design-v1';
+  const keyFor = (challenge) => (challenge ? 'orbit-challenge-v1' : storageKey);
+  const isChallenge = (params) => params.get('lesson') === '12' && params.get('challenge') === '1';
   const field = {
     h: ['高度 h', 250, 2000, 10, ' km'],
     i: ['倾角 i', 0, 180, 1, '°'],
@@ -53,6 +56,7 @@
   // Share links restore a specific view. Local progress carries the learner's plan only.
   function restore(params, shared, saved) {
     const n = bounded(Number(params.get('lesson')) | 0, 8, 12, 8);
+    const challenge = isChallenge(params);
     const opts = { ...D.conditions },
       plans = D.examples();
     let solo = D.single(),
@@ -84,7 +88,11 @@
         layer = bounded(data.layer | 0, 0, (n === 8 ? solo : plans[choice]).length - 1, 0);
       }
     }
-    if (params.get('from') === 'course' && !shared) {
+    if (challenge) {
+      // The task sheet stays fixed even when importing an edited link.
+      Object.assign(opts, D.challenge);
+      t = Math.min(t, opts.hours * 3600);
+    } else if (params.get('from') === 'course' && !shared) {
       origin = '从基础篇带入构型';
       const l = {};
       for (const k of keys) if (params.has(k)) l[k] = Number(params.get(k));
@@ -94,9 +102,21 @@
       layer = 0;
       t = bounded(Number(params.get('t')), 0, opts.hours * 3600, 0);
     }
-    return { n, opts, plans, solo, choice, layer, t, origin };
+    const map = valid && data.stage === n ? data.map : null;
+    const area = C.valid(map?.area) ? map.area : null;
+    const atlas = {
+      area:
+        opts.area ||
+        (area && { south: area.south, north: area.north, west: area.west, east: area.east }),
+      metric: map?.metric === 'longest' ? 'longest' : 'coverage',
+      cell:
+        Number.isInteger(map?.cell) && map.cell >= 0 && map.cell < C.width * C.height
+          ? map.cell
+          : null,
+    };
+    return { n, opts, plans, solo, choice, layer, t, origin, atlas };
   }
-  function snapshot({ n, opts, plans, solo, choice, layer, t }) {
+  function snapshot({ n, opts, plans, solo, choice, layer, t, atlas }) {
     return {
       v: 1,
       stage: n,
@@ -106,11 +126,14 @@
       choice,
       layer,
       t: Math.floor(t),
+      map: atlas,
     };
   }
   function share(data, stage = data.stage, idx = data.choice) {
     const url = new URL('https://fziruo.github.io/orbit-classroom/design/');
     url.searchParams.set('lesson', stage);
+    if (data.c?.area && stage === 12) url.searchParams.set('challenge', '1');
+    if (data.map?.open) url.searchParams.set('map', '1');
     url.hash = encodeURIComponent(JSON.stringify({ ...data, stage, choice: idx }));
     return url.href;
   }
@@ -121,12 +144,15 @@
       t: Math.floor(t),
       cross: opts.cross,
       opts: { lat: opts.lat, lon: opts.lon, cut: opts.el, reach: opts.reach },
+      challenge: !!opts.area,
       n,
     };
     return '../studio/index.html?from=design#' + encodeURIComponent(JSON.stringify(data));
   }
   const api = {
     storageKey,
+    keyFor,
+    isChallenge,
     field,
     conds,
     goals,

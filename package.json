@@ -1,7 +1,7 @@
 {
   "name": "orbit-classroom",
-  "version": "2.1.1",
-  "description": "在三维地球上学习轨道参数与 Walker 星座的中文互动课程",
+  "version": "2.2.0",
+  "description": "从轨道基础到星座构型设计的中文互动课程，探索单站、区域与全球覆盖并完成独立设计",
   "license": "MIT",
   "private": true,
   "scripts": {

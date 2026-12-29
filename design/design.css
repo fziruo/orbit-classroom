@@ -357,11 +357,11 @@ select {
   font-weight: 550;
   color: #2457bc;
 }
-details:not(#conditions) summary:before {
+details:not(#conditions) > summary:before {
   content: '＋';
   display: inline-block;
 }
-details:not(#conditions)[open] summary:before {
+details:not(#conditions)[open] > summary:before {
   content: '−';
 }
 #angles {
@@ -621,6 +621,46 @@ tr.chosen td {
 }
 
 /* Design review */
+#tracks {
+  gap: 8px 16px;
+  margin-bottom: 16px;
+}
+#tracks span {
+  margin: 0;
+}
+#brief {
+  border-color: #cbdff0;
+  background: linear-gradient(115deg, #edf4ff, #f3fbfa);
+}
+#brief .bar span {
+  font-size: 13px;
+  color: #336575;
+}
+#missionText,
+#progress {
+  font-size: 14px;
+  line-height: 1.8;
+  margin-top: 10px;
+  color: #254668;
+}
+#requirements {
+  margin-top: 10px;
+}
+#requirements span {
+  background: white;
+  border: 1px solid #d4e4f6;
+  padding: 6px 10px;
+  border-radius: 8px;
+  font-size: 13px;
+  color: #234b87;
+  font-weight: 550;
+}
+#progress {
+  background: #eef5ff;
+  padding: 10px 14px;
+  border-radius: 8px;
+  margin-bottom: 8px;
+}
 .decision-summary {
   margin-top: 16px;
   padding: 15px 18px;

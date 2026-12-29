@@ -1,0 +1,344 @@
+/* Time-aggregated map. Keep playback controls and analysis visually distinct. */
+#atlas summary {
+  color: #174c9e;
+  flex-wrap: wrap;
+  gap: 7px;
+}
+#atlas summary small,
+#areaCount,
+#extent {
+  font-weight: 450;
+  color: #506782;
+  font-size: 13px;
+}
+#atlas summary small {
+  margin-left: auto;
+}
+#atlasIntro {
+  color: #3d5677;
+  font-size: 14px;
+  margin-top: 10px;
+  line-height: 1.75;
+}
+.atlas-tools {
+  margin: 16px 0;
+}
+#atlasSource[hidden] + .switch {
+  margin-left: auto;
+}
+#areaTools {
+  font-size: 14px;
+  color: #385474;
+  margin: 0 0 14px;
+  gap: 10px 18px;
+}
+#region {
+  margin-left: 6px;
+}
+#areaForm {
+  margin-bottom: 14px;
+  background: #f3f7fc;
+  border-radius: 10px;
+  padding: 12px;
+}
+#areaForm input {
+  width: 80px;
+  margin-left: 5px;
+}
+#areaError {
+  font-size: 13px;
+  color: #9d3212;
+}
+.atlas-layout {
+  display: grid;
+  grid-template-columns: minmax(0, 2.25fr) minmax(275px, 1fr);
+  gap: 22px;
+}
+.atlas-plot,
+.atlas-side {
+  min-width: 0;
+}
+.map-frame {
+  position: relative;
+  background: #11274c;
+  overflow: hidden;
+  border-radius: 12px;
+}
+#heatmap {
+  width: 100%;
+  aspect-ratio: 2;
+  display: block;
+  cursor: crosshair;
+  touch-action: pan-y;
+}
+#heatmap:focus-visible {
+  outline-offset: -3px;
+}
+#mapWait {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  background: #0f2449;
+  color: #ebf5ff;
+  font-size: 14px;
+}
+#atlas[aria-busy='true'] :is(.atlas-side, #areaStats, .scale) {
+  visibility: hidden;
+}
+.scale {
+  display: flex;
+  align-items: start;
+  gap: 16px;
+  margin: 16px 0 2px;
+  color: #455e7f;
+  font-size: 12px;
+}
+#scaleBar {
+  height: 10px;
+  border-radius: 5px;
+  position: relative;
+  margin: 4px 14px 23px 4px;
+  flex: 1;
+  box-shadow: inset 0 0 0 1px #0e203a1c;
+}
+#scaleTicks {
+  position: absolute;
+  top: 13px;
+  width: 100%;
+  display: flex;
+  justify-content: space-between;
+  font-variant-numeric: tabular-nums;
+}
+#scaleTicks span {
+  display: flex;
+  justify-content: center;
+  width: 0;
+}
+.atlas-side {
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+}
+.probe {
+  border-radius: 11px;
+  background: #edf5ff;
+  padding: 14px 16px;
+}
+#cellName {
+  font-size: 16px;
+  color: #183c72;
+}
+#nearSite {
+  font-size: 12px;
+  border: 1px solid #c8daef;
+  background: white;
+  padding: 4px 7px;
+}
+#cellReading {
+  margin-top: 9px;
+  font-size: 14px;
+  font-weight: 600;
+  color: #174eb3;
+}
+#atlas .fine {
+  margin-top: 7px;
+  line-height: 1.65;
+  color: #506581;
+}
+#bandRows {
+  display: grid;
+  gap: 2px;
+  margin-top: 7px;
+}
+#bandRows button {
+  display: grid;
+  grid-template-columns: 59px minmax(0, 1fr) 50px;
+  align-items: center;
+  gap: 8px;
+  font-size: 13px;
+  font-variant-numeric: tabular-nums;
+  color: #36516d;
+  padding: 5px;
+  border-radius: 6px;
+}
+#bandRows button:hover,
+#bandRows button[aria-pressed='true'] {
+  background: #e5f1fc;
+  color: #13459d;
+}
+#bandRows span {
+  text-align: left;
+}
+#bandRows b {
+  text-align: right;
+  font-weight: 600;
+}
+#bandRows i {
+  height: 10px;
+  display: block;
+  border-radius: 3px;
+  background: #e9eff8;
+}
+#bandRows i i {
+  background: #1e83c1;
+}
+#areaStats {
+  padding-top: 17px;
+  margin-top: 15px;
+  border-top: 1px solid var(--line);
+}
+#areaNumbers {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 12px;
+  margin-top: 12px;
+}
+#areaNumbers > * {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  padding: 12px 16px;
+  background: #f2f6fc;
+  border-radius: 10px;
+  gap: 2px;
+  color: #445c7b;
+  font-size: 13px;
+  text-align: left;
+  justify-content: center;
+}
+#areaNumbers strong {
+  color: var(--ink);
+  font-size: 22px;
+}
+#areaNumbers small {
+  color: #1a57b2;
+  font-size: 12px;
+}
+#areaNumbers button:hover {
+  background: #e5f0ff;
+}
+.atlas-links {
+  justify-content: space-between;
+  margin-top: 14px;
+}
+#lens {
+  border: 0;
+  padding: 12px 0 0;
+}
+#lens summary {
+  font-size: 14px;
+  color: #1b58b3;
+}
+#regionTable {
+  width: 100%;
+  max-width: 850px;
+  margin: auto;
+  border-collapse: separate;
+  border-spacing: 3px;
+}
+#regionTable caption {
+  font-size: 13px;
+  font-weight: 600;
+  padding-bottom: 6px;
+}
+#regionTable th,
+#regionTable td {
+  background: white;
+  text-align: center;
+  font-size: 12px;
+  padding: 0;
+  border: 0;
+}
+#regionTable th:first-child {
+  position: sticky;
+  left: 0;
+}
+#regionTable button {
+  display: block;
+  background: color-mix(in srgb, var(--color) 30%, white);
+  border-bottom: 3px solid var(--color);
+  border-radius: 5px;
+  width: 100%;
+  min-width: 45px;
+  height: 38px;
+}
+#regionTable button[aria-pressed='true'],
+#regionTable button:focus-visible,
+#regionTable button:hover {
+  outline: 2px solid #1a4587;
+  outline-offset: -2px;
+}
+@media (max-width: 950px) {
+  .atlas-layout {
+    grid-template-columns: 1fr;
+  }
+  .atlas-side {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    align-items: start;
+  }
+}
+@media (max-width: 650px) {
+  #atlas {
+    padding: 14px;
+  }
+  #atlas summary {
+    font-size: 14px;
+  }
+  #atlas summary small {
+    width: 100%;
+    margin-left: 18px;
+    font-size: 12px;
+  }
+  .atlas-layout,
+  .atlas-side {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 12px;
+  }
+  .atlas-tools {
+    margin: 12px 0;
+  }
+  #atlas .switch button {
+    font-size: 12px;
+    padding: 7px;
+  }
+  #areaForm label {
+    display: flex;
+    flex-direction: column;
+  }
+  #areaForm input {
+    margin: 0;
+  }
+  #areaNumbers {
+    grid-template-columns: 1fr;
+    gap: 6px;
+  }
+  #areaNumbers > * {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    align-items: center;
+    padding: 9px 12px;
+  }
+  #areaNumbers strong {
+    font-size: 17px;
+    text-align: right;
+  }
+  #areaNumbers small {
+    grid-column: 1/-1;
+    text-align: right;
+  }
+  .scale {
+    gap: 7px;
+    font-size: 11px;
+  }
+  #areaCount {
+    font-size: 12px;
+  }
+  #mapMethod {
+    font-size: 12px;
+  }
+  #bandRows button {
+    min-height: 34px;
+  }
+}

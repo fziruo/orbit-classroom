@@ -11,16 +11,20 @@
     <link rel="icon" href="../assets/orbit.svg" />
     <link rel="stylesheet" href="../src/base.css" />
     <link rel="stylesheet" href="design.css" />
+    <link rel="stylesheet" href="atlas.css" />
     <script defer src="../assets/earth.js"></script>
     <script defer src="../src/earth.js"></script>
     <script defer src="../src/mechanics.js"></script>
     <script defer src="../src/topology.js"></script>
+    <script defer src="../src/coverage.js"></script>
     <script defer src="../src/evaluation.js"></script>
     <script defer src="session.js"></script>
     <script defer src="report.js"></script>
     <script defer src="lessons.js"></script>
     <script defer src="viewer.js"></script>
     <script defer src="results.js"></script>
+    <script defer src="heatmap.js"></script>
+    <script defer src="atlas.js"></script>
     <script defer src="guide.js"></script>
     <script defer src="design.js"></script>
   </head>
@@ -49,12 +53,28 @@
         </div>
         <button id="share">分享实验</button>
       </div>
+      <div class="line" id="tracks" hidden>
+        <div class="switch" role="group" aria-label="综合设计模式">
+          <button id="regular">设计练习</button>
+          <button id="independent">毕业挑战</button>
+        </div>
+        <span class="fine">两套构型分开保存，切换时可随时返回。</span>
+      </div>
       <details class="block" id="walkthrough" hidden>
         <summary>
           <span>跟做一次　·　用更少的卫星覆盖北纬 70°</span><small>独立练习，不改变你的方案</small>
         </summary>
         <div id="tutorial"></div>
       </details>
+      <section class="block" id="brief" hidden>
+        <div class="bar">
+          <h2>01　南半球远洋科考通信</h2>
+          <span>固定任务 · 独立设计</span>
+        </div>
+        <p id="missionText"></p>
+        <div class="line" id="requirements"></div>
+        <p class="fine" id="missionSettings"></p>
+      </section>
       <section class="criteria block" id="spec" hidden>
         <div class="bar">
           <h2>01　定义任务</h2>
@@ -137,6 +157,7 @@
             <label><input type="checkbox" id="caps" checked />地面覆盖</label>
             <label><input type="checkbox" id="path" />首星地面轨迹</label>
             <label><input type="checkbox" id="mesh" />星间链路</label>
+            <button class="quiet" id="openAtlas" aria-controls="atlas">全球热力图 ↓</button>
           </div>
         </div>
         <aside class="panel" id="panel">
@@ -228,10 +249,115 @@
             不跨首尾。跨层链路可选，每对层互选最近可达星。全网连通率表示每颗星都能经直接或多跳链路联系其他所有卫星的采样时刻占比。最大连通分量指其中能彼此联系的最大一组卫星。平均链长按全部有效边样本统计。
           </p>
           <p>
-            投影和光照仅为教学示意。地面覆盖指单站几何可见性，不含波束容量、干扰与业务调度。网络与覆盖各自计算。未执行完整交会安全、轨道维持或发射可行性分析。
+            投影和光照仅为教学示意。时间条统计单站几何可见性，热力图在各格中心分别统计。两者均不含波束容量、干扰与业务调度。网络与覆盖各自计算。未执行完整交会安全、轨道维持或发射可行性分析。
           </p>
         </details>
       </section>
+      <details class="block" id="atlas">
+        <summary>
+          <span id="atlasTitle">全球覆盖热力图</span>
+          <small id="atlasLabel"></small>
+        </summary>
+        <p id="atlasIntro"></p>
+        <div class="bar atlas-tools">
+          <div id="atlasSource" class="switch" role="group" aria-label="热力图方案"></div>
+          <div class="switch" role="group" aria-label="热力图指标">
+            <button data-metric="coverage">时间覆盖率</button>
+            <button data-metric="longest">最长中断</button>
+          </div>
+        </div>
+        <div class="line" id="areaTools" hidden>
+          <label
+            >研究区域
+            <select id="region"></select
+          ></label>
+          <span id="extent"></span>
+        </div>
+        <form id="areaForm" hidden>
+          <div class="line">
+            <label
+              >南界 °<input type="number" name="south" min="-90" max="85" required step="5"
+            /></label>
+            <label
+              >北界 °<input type="number" name="north" min="-85" max="90" required step="5"
+            /></label>
+            <label
+              >西界 °<input type="number" name="west" min="-180" max="175" required step="5"
+            /></label>
+            <label
+              >东界 °<input type="number" name="east" min="-175" max="180" required step="5"
+            /></label>
+            <button class="quiet">应用范围</button>
+          </div>
+          <p class="fine">每 5° 一格。北纬、东经为正。西界大于东界时，选区跨过 180° 经线。</p>
+          <p id="areaError" role="alert"></p>
+        </form>
+        <div class="atlas-layout">
+          <div class="atlas-plot">
+            <div class="map-frame">
+              <canvas
+                id="heatmap"
+                tabindex="0"
+                aria-label="全球时间覆盖率。点击或用方向键移动到相邻格点。"
+                aria-describedby="cellReading"
+              ></canvas>
+              <div id="mapWait" role="status"></div>
+            </div>
+            <div class="scale">
+              <span id="unit"></span>
+              <div id="scaleBar"><div id="scaleTicks"></div></div>
+            </div>
+            <p class="fine" id="mapMethod"></p>
+          </div>
+          <aside class="atlas-side">
+            <div class="probe">
+              <div class="bar">
+                <h3 id="cellName"></h3>
+                <button class="quiet" id="nearSite">回到本站附近</button>
+              </div>
+              <p id="cellReading" aria-live="polite"></p>
+              <p class="fine">◆ 为本站，白框为所选格点。点击地图或用方向键选点，站址保持不变。</p>
+            </div>
+            <div id="bands">
+              <h3>各纬度带的平均时间覆盖率</h3>
+              <div id="bandRows"></div>
+              <p class="fine">
+                每条横带跨 30° 纬度，包含所有经度。N 表示北纬，S
+                表示南纬。点一条看它在地图上的位置。
+              </p>
+            </div>
+            <div id="mapLesson">
+              <h3>读图练习</h3>
+              <p class="fine" id="mapPrompt"></p>
+            </div>
+          </aside>
+        </div>
+        <div id="areaStats" hidden>
+          <div class="bar">
+            <h3 id="areaTitle"></h3>
+            <span id="areaCount"></span>
+          </div>
+          <div id="areaNumbers">
+            <div><span>平均时间覆盖率</span><strong id="areaMean"></strong></div>
+            <button id="weakest">
+              <span>最低时间覆盖率</span><strong id="areaMin"></strong><small></small>
+            </button>
+            <button id="worstCell">
+              <span>区域内最长的一次中断</span><strong id="areaGap"></strong><small></small>
+            </button>
+          </div>
+          <p class="fine" id="areaNote"></p>
+          <details id="lens">
+            <summary>放大选区，逐格读数</summary>
+            <p class="fine" id="lensValue" aria-live="polite"></p>
+            <div class="tablewrap"><table id="regionTable"></table></div>
+          </details>
+        </div>
+        <div class="line atlas-links">
+          <button class="quiet" id="editOrbits">返回调整构型 ↑</button>
+          <button class="quiet" id="toDecision" hidden>查看设计结论 ↓</button>
+        </div>
+      </details>
       <section id="decision" class="block" hidden>
         <div class="bar">
           <h2>04　写下设计结论</h2>
@@ -258,8 +384,9 @@
             placeholder="我选择哪一种构型？与基准方案相比，哪项指标改善了，代价是什么？结论对哪些条件敏感？"
           ></textarea>
         </label>
+        <p id="progress" role="status" hidden></p>
         <small
-          >报告包含任务条件、构型参数、四组指标、达标情况与个人结论。个人结论只写入下载的报告。</small
+          >报告记录「我的方案」、同条件比较、任务判定与个人结论。个人结论只写入下载的报告。</small
         >
       </section>
       <section id="practice" class="block">

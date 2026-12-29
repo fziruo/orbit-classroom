@@ -5,8 +5,7 @@
   const ink = ['#58ddff', '#ffbb6c', '#de99ff'],
     lime = '#69ffba',
     siteColor = '#fff391';
-  const texture = new Image();
-  texture.src = window.EARTH_JPEG;
+  const texture = EarthGlobe.texture;
   const clamp = (v, a, b) => max(a, min(b, v));
   class Viewer {
     constructor(canvas) {

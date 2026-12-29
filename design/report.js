@@ -3,6 +3,7 @@
   'use strict';
   const isNode = typeof module === 'object' && module.exports;
   const D = isNode ? require('../src/evaluation.js') : root.Design;
+  const C = isNode ? require('../src/coverage.js') : root.Coverage;
   const names = ['A', 'B', 'C', '我的方案'];
   const num = (v, d = 1) => (v == null ? '—' : Number(v.toFixed(d)).toString()),
     meanCount = (v, precision = 2) =>
@@ -14,6 +15,24 @@
   const dateStr = (opts) => new Date(opts.epoch).toISOString().slice(0, 16);
   const total = (l) => l.p * l.s;
   const layout = (p) => p.map((l) => l.p + '×' + l.s).join(' + ');
+  const latitude = (v) => Math.abs(v) + '°' + (v < 0 ? 'S' : v > 0 ? 'N' : '');
+  const longitude = (v) => Math.abs(v) + '°' + (v < 0 ? 'W' : v > 0 ? 'E' : '');
+  function cellName(k) {
+    const { lat, lon } = C.position(k);
+    return latitude(lat) + ' ' + longitude(lon);
+  }
+  function bounds(area) {
+    return (
+      latitude(area.south) +
+      '–' +
+      latitude(area.north) +
+      '，' +
+      longitude(area.west) +
+      '–' +
+      longitude(area.east) +
+      (area.west > area.east ? '（跨日界线）' : '')
+    );
+  }
   function overlapMessage(hits) {
     return hits
       .map((group) =>
@@ -29,10 +48,10 @@
   }
   function describe(r, opts) {
     const status = D.assess(r, opts);
-    const labels = ['卫星预算', '时间覆盖率', '最长中断', '全网连通率'];
+    const labels = ['卫星预算', '本站时间覆盖率', '本站最长中断', '全网连通率'];
     const actual = [
       r.N + ' 颗',
-      percent(r.coverage),
+      num(r.coverage, 2) + '%',
       num(r.longest, 2) + ' 分钟',
       percent(r.connected),
     ];
@@ -42,6 +61,11 @@
       '≤ ' + opts.limit + ' 分钟',
       '≥ ' + opts.connected + '%',
     ];
+    if (opts.area) {
+      labels.push('最高轨道高度', '区域最低覆盖率');
+      actual.push(r.height + ' km', num(r.region.minimum, 2) + '%');
+      target.push('≤ ' + opts.ceiling + ' km', '≥ ' + opts.floor + '%');
+    }
     const checks = status.checks
       .map((pass, i) => ({ pass, name: labels[i], value: actual[i], target: target[i] }))
       .filter((_, i) => i !== 3 || opts.connected > 0);
@@ -52,19 +76,22 @@
     const key = validationKey(plan, opts);
     const baseline = D.assess(baselineResult, opts);
     let changed = false;
+    let pass = true;
     const text = [0, 1].map((day) => {
       const o = D.reviewConditions(opts, day);
       const d = D.evaluate(plan, o),
         status = D.assess(d, o);
       if (status.pass !== baseline.pass) changed = true;
+      if (!status.pass) pass = false;
       return (
         new Date(o.epoch).toISOString().slice(0, 10) +
         ' · 覆盖率 ' +
         num(d.coverage, 2) +
         '% · 最长中断 ' +
         num(d.longest, 2) +
-        ' min · 全网连通率 ' +
-        percent(d.connected) +
+        (opts.area
+          ? ' min · 区域最低覆盖率 ' + num(d.region.minimum, 2) + '%'
+          : ' min · 全网连通率 ' + percent(d.connected)) +
         ' · ' +
         decisionLabel(status)
       );
@@ -76,14 +103,43 @@
           ? '至少一次复核改变了原方案的达标结论。请检查临界阈值和过境时刻。'
           : '两次复核均与当前判断一致。两次独立试算均从相同初始轨道参数开始。',
     );
-    return { key, text };
+    return { key, text, pass };
   }
-  function report({ plans, results, opts, validations, msg, link }) {
+  function challengeStatus(status, review, msg) {
+    if (!status.pass) return '初检或指标未通过';
+    if (!review) return '试算达标，待两日复核';
+    if (!review.pass) return '两日复核未通过';
+    return msg?.trim() ? '两日复核通过，已记录设计取舍' : '两日复核通过，待填写设计取舍';
+  }
+  function regionLines(region) {
+    if (!region) return [];
+    return [
+      '## 区域覆盖',
+      '',
+      bounds(region.area) + '。以 5° × 5° 网格中心采样，共 ' + region.count + ' 点。',
+      '',
+      '- 时间覆盖率按格子面积加权，平均为 ' + num(region.mean, 2) + '%。',
+      '- 最低时间覆盖率为 ' + num(region.minimum, 2) + '%，位于 ' + cellName(region.weakest) + '。',
+      '- 各点最长中断中的最大值为 ' +
+        num(region.longest, 2) +
+        ' 分钟，位于 ' +
+        cellName(region.worst) +
+        '。',
+      '',
+      '统计只代表观测窗口中的网格中心，不保证格点之间也达到同样的水平。',
+      '',
+    ];
+  }
+  function report({ plans, results, opts, validations, msg, link, region }) {
     const r = results[3],
       { checks, status } = describe(r, opts);
+    const review = validations?.key === validationKey(plans[3], opts) ? validations : null;
     const md = [
-      '# 星座构型初步设计报告' + (status.blocked ? '（构型需修改）' : ''),
+      '# ' +
+        (opts.area ? '毕业挑战 · 南半球远洋科考通信' : '星座构型初步设计报告') +
+        (status.blocked ? '（构型需修改）' : ''),
       '',
+      ...(opts.area ? ['**挑战进度**　' + challengeStatus(status, review, msg), ''] : []),
       '**总评**　' +
         decisionLabel(status) +
         '。' +
@@ -149,6 +205,7 @@
       '',
       '几何初检只检查理想圆轨道一圈内的层内与同高度层间星位重合，不代表工程安全结论。',
       '',
+      ...regionLines(r.region || region),
       '## 同条件比较',
       '',
       'A、B、C 分别为 3 × 8、4 × 6、6 × 4，均为 Walker-Δ，550 km，53°，F = 1，Ω₀ = u₀ = 0°。',
@@ -173,9 +230,15 @@
           ' |',
       ),
       '',
-      ...(validations?.key === validationKey(plans[3], opts)
-        ? ['## 10 秒步长复核', '', ...validations.text.map((s) => '- ' + s), '']
+      ...(opts.area
+        ? [
+            '区域最低覆盖率对照　' +
+              results.map((d, i) => names[i] + ' ' + num(d.region.minimum, 2) + '%').join('，') +
+              '。',
+            '',
+          ]
         : []),
+      ...(review ? ['## 10 秒步长复核', '', ...review.text.map((s) => '- ' + s), ''] : []),
       '## 设计取舍',
       '',
       msg
@@ -195,7 +258,11 @@
     ];
     return {
       text: md.join('\n'),
-      filename: status.blocked ? '轨道教室-构型需修改.md' : '轨道教室-星座设计报告.md',
+      filename: status.blocked
+        ? '轨道教室-构型需修改.md'
+        : opts.area
+          ? '轨道教室-毕业挑战.md'
+          : '轨道教室-星座设计报告.md',
     };
   }
   const api = {
@@ -208,6 +275,11 @@
     dateStr,
     total,
     layout,
+    latitude,
+    longitude,
+    cellName,
+    bounds,
+    challengeStatus,
     overlapMessage,
     decisionLabel,
     describe,
