@@ -1,0 +1,5 @@
+orekit-jpype==13.1.9.1
+jdk4py==25.0.5.1
+JPype1==1.7.1
+numpy==2.4.6
+packaging==26.4

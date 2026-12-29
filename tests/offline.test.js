@@ -32,11 +32,17 @@ const entrances = {
     'StudioSettings',
     'StudioViewer',
     'createStudioInspector',
+    'StudioSeries',
+    'StudioContact',
+    'StudioReference',
+    'StudioValidation',
+    'StudioTimeline',
+    'StudioExperiments',
   ],
 };
 
 function localFile(parent, ref) {
-  const file = path.resolve(path.dirname(parent), ref);
+  const file = path.resolve(path.dirname(parent), ref.split(/[?#]/, 1)[0]);
   assert.ok(file.startsWith(root + path.sep) && fs.existsSync(file), ref);
   return file;
 }

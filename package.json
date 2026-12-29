@@ -1,6 +1,6 @@
 {
   "name": "orbit-classroom",
-  "version": "2.2.0",
+  "version": "2.3.0",
   "description": "从轨道基础到星座构型设计的中文互动课程，探索单站、区域与全球覆盖并完成独立设计",
   "license": "MIT",
   "private": true,

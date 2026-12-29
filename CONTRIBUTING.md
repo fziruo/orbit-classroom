@@ -24,6 +24,8 @@
 | [studio/propagation.js](studio/propagation.js) · [studio/network.js](studio/network.js) | 自由实验室的根数转换、J₂、SGP4、算力分布和任务路由 |
 | [studio/studio.js](studio/studio.js) · [studio/settings.js](studio/settings.js) | 实验室交互、参数范围、课程导入和配置存储 |
 | [studio/viewer.js](studio/viewer.js) · [studio/inspector.js](studio/inspector.js) | 绘图与点选、邻星列表、任务步骤和坐标读数 |
+| [studio/experiments.js](studio/experiments.js) · [studio/series.js](studio/series.js) · [studio/timeline.js](studio/timeline.js) | 方案副本、配置差异、单站时间序列和曲线回看 |
+| [studio/reference.js](studio/reference.js) · [studio/contact.js](studio/contact.js) · [studio/validation.js](studio/validation.js) | 轨道与站点参考数据、离线复核、误差展示。参考数据的独立生成方式见 [Orekit](tools/validation/README.md) 和 [SciPy](docs/contact.md) |
 | [src/base.css](src/base.css) | 课程共用样式。基础篇、设计篇和热力图的样式分别放在 `src/classroom.css`、`design/design.css` 和 `design/atlas.css` |
 | [tests/](tests/) | 轨道、星座指标和离线资源的自动检验 |
 

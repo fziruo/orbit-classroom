@@ -334,6 +334,7 @@ window.StudioViewer = (() => {
         selected,
         compare,
         otherPoint,
+        baseline,
         probe,
         readout,
       },
@@ -422,7 +423,11 @@ window.StudioViewer = (() => {
         }
       }
       function fitView() {
-        const ceiling = max(2000, ...net.planes.map(({ orbit: l }) => l.h + l.e * (R + l.h)));
+        const ceiling = max(
+          2000,
+          ...net.planes.map(({ orbit: l }) => l.h + l.e * (R + l.h)),
+          baseline?.ceiling || 0,
+        );
         const ratio = 0.467 / (1 + (extra * ceiling) / R);
         mag = 1;
         shiftX = 0;
@@ -532,6 +537,19 @@ window.StudioViewer = (() => {
           if (onScreen(coords[i]) && !blocked(coords[i])) sprites.push({ id: i, q: coords[i] });
       sprites.sort((a, b) => a.q.z - b.q.z);
       const dense = clip(1.12 - pos.length * 0.0008, 0.52, 1);
+      // Use the current scene's projection, Earth occultation and display scale.
+      // The reference markers never participate in picking, routing or auto-focus.
+      if (baseline) {
+        ctx.save();
+        ctx.globalAlpha = 0.94;
+        for (const u of baseline.pos) {
+          const q = pointAt(u, cam, r0);
+          if (!onScreen(q) || blocked(q)) continue;
+          circle(q.x, q.y, 4.8 * dense, null, '#492f16', 2.4);
+          circle(q.x, q.y, 4.8 * dense, null, '#ffda82', 1.4);
+        }
+        ctx.restore();
+      }
       for (const { id, q } of sprites) {
         if (bright.has(id) || local.has(id)) continue;
         const l = pos[id].layer;

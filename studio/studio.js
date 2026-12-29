@@ -29,7 +29,7 @@
   const floorH = (e) => max(250, Math.ceil((R + 200) / (1 - e) - R - 1e-7));
   const deg = (x) => Number(x.toFixed(2)) + '°';
   // Current experiment. Configuration defaults and storage schema live in settings.js.
-  let model;
+  let model, lab;
   let net = null,
     otherPoint = null,
     formKey = '',
@@ -143,6 +143,7 @@
         : null,
       compare: model.compare,
       otherPoint,
+      baseline: lab?.overlay(),
       probe: model.probe,
       readout: $('dyn').open,
     });
@@ -176,25 +177,44 @@
     schedule();
   }
   function addSlider(holder, k, d) {
-    const label = document.createElement('label'),
+    const label = document.createElement('div'),
       row = span('', 'os-split'),
       name = span(d[0]),
-      out = document.createElement('output'),
+      out = document.createElement('input'),
+      units = span('', 'lab-unit'),
       el = document.createElement('input');
     el.type = 'range';
     el.className = 'form-range';
     el.id = 'os-r-' + k;
     label.className = 'form-label';
-    label.htmlFor = el.id;
     label.id = 'os-field-' + k;
     el.min = d[1];
     el.max = d[2];
     el.step = d[3];
     el.setAttribute('aria-label', d[0]);
-    out.htmlFor = el.id;
+    out.type = 'number';
+    out.className = 'lab-value';
+    out.required = true;
     out.id = 'os-val-' + k;
+    units.id = 'os-unit-' + k;
+    out.onchange = () => {
+      if (!out.validity.valid || !out.value) {
+        const range = el.min + ' 至 ' + el.max + '，步长 ' + el.step;
+        out.value = out.dataset.last;
+        out.setCustomValidity('请输入 ' + range);
+        out.reportValidity();
+        out.setCustomValidity('');
+        return;
+      }
+      changeSlider(k, out.valueAsNumber);
+      save();
+    };
+    out.onkeydown = (e) => {
+      if (e.key === 'Escape') out.value = out.dataset.last;
+      if (e.key === 'Enter' || e.key === 'Escape') out.blur();
+    };
     name.id = 'os-label-' + k;
-    row.append(name, out);
+    row.append(name, out, units);
     label.append(row, el);
     holder.append(label);
     el.oninput = () => changeSlider(k, el.valueAsNumber);
@@ -215,7 +235,15 @@
     el.setAttribute('aria-label', label || defaultLabel);
     el.setAttribute('aria-valuetext', shown);
     $('label-' + k).textContent = label || defaultLabel;
-    $('val-' + k).textContent = shown;
+    const box = $('val-' + k);
+    box.min = el.min;
+    box.max = el.max;
+    box.step = el.step;
+    box.disabled = el.disabled;
+    box.setAttribute('aria-label', (label || defaultLabel) + ' 数值' + suffix);
+    box.dataset.last = String(Number(value.toFixed(8)));
+    if (box !== document.activeElement || box.valueAsNumber !== value) box.value = box.dataset.last;
+    $('unit-' + k).textContent = opts.text === '退化' ? '退化' : suffix.trim();
   }
   const formats = {
     rv: ['x · km', 'y · km', 'z · km', 'vx · km/s', 'vy · km/s', 'vz · km/s'],
@@ -519,7 +547,8 @@
     $('epoch').disabled = sgp();
     $('epoch').value = iso(clockEpoch());
     $('main').classList.toggle('os-service', showNet);
-    for (const id of ['legend', 'links', 'topo', 'more']) $(id).hidden = !showNet;
+    for (const id of ['legend', 'links', 'topo']) $(id).hidden = !showNet;
+    $('more').hidden = !any();
     for (const id of [
       'task',
       'goalwrap',
@@ -551,7 +580,10 @@
     )
       model.viz = 'all';
     $('view').value = model.viz;
-    $('options').textContent = model.mission ? '地面站、链路与任务设置' : '星间链路设置';
+    $('options').textContent = solo() ? '地面站设置' : '地面站、链路与任务设置';
+    $('accessbox').hidden = sgp();
+    $('along').parentElement.parentElement.hidden = solo();
+    $('returnrule').parentElement.hidden = solo();
     const a = $('access');
     a.replaceChildren(
       new Option('默认 · ' + names[first()], 'auto'),
@@ -565,7 +597,7 @@
       slider(k, model.opt[k], null, {
         text: ['lat', 'lon'].includes(k) ? coord(model.opt[k], k) : model.opt[k] + d[4],
       });
-      $('field-' + k).hidden = !model.mission && k !== 'reach';
+      $('field-' + k).hidden = solo() && !['lat', 'lon', 'cut'].includes(k);
     }
     editor();
     axisLabels();
@@ -590,6 +622,7 @@
     if ($('time').valueAsNumber !== round(model.t)) $('time').value = round(model.t);
     $('date').textContent = iso(clockEpoch() + model.t * 1000).replace('T', ' ') + ' UTC';
     $('clock').textContent = '+' + tstr(model.t);
+    if (document.activeElement !== $('seconds')) $('seconds').value = floor(model.t);
     if (model.mission) {
       const avail = pos.filter((u) => finite(u.calc));
       setChoices($('goal'), avail, 'go' + avail.map((u) => u.tag).join(','), '自动择优');
@@ -633,6 +666,7 @@
     updateChoice();
     routeSummary();
     readout();
+    lab?.update();
   }
   // Simulation clock and task playback
   function schedule() {
@@ -1238,13 +1272,61 @@
   }
   palette();
   restore(startup);
+  lab = StudioExperiments.attach($, {
+    model: () => model,
+    numerical,
+    stop() {
+      sync();
+      pause();
+      cancelTask();
+      routeSummary();
+      draw();
+    },
+    apply(state) {
+      restore(state);
+      save();
+      document.getElementById('imported').hidden = true;
+      history.replaceState(null, '', location.pathname);
+    },
+    seek(t) {
+      pause();
+      cancelTask();
+      model.t = t;
+      updateNet();
+      if (model.mission) focus();
+      draw();
+      save();
+    },
+    rebuild: () => rebuild(model.mission),
+    redraw() {
+      fit();
+      draw();
+    },
+  });
+  lab.update();
+  $('zero').onclick = () => lab.seek(0);
+  $('seconds').onfocus = () => lab.stop();
+  $('seconds').onchange = () => {
+    const input = $('seconds');
+    if (!input.value || !input.validity.valid) {
+      input.value = floor(model.t);
+      return;
+    }
+    lab.seek(input.valueAsNumber);
+  };
+  $('seconds').onkeydown = (e) => {
+    if (e.key === 'Escape') $('seconds').value = floor(model.t);
+    if (e.key === 'Enter' || e.key === 'Escape') $('seconds').blur();
+  };
   document.getElementById('defaults').onclick = () => {
+    lab.go('edit');
     restore(null);
     save();
     document.getElementById('imported').hidden = true;
     history.replaceState(null, '', location.pathname);
   };
   const repaint = () => {
+    if (!world.clientWidth) return;
     palette();
     fit();
     draw();

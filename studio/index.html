@@ -6,6 +6,8 @@
     <title>自由实验室 · 轨道教室</title>
     <link rel="icon" href="../assets/orbit.svg" />
     <link rel="stylesheet" href="studio.css" />
+    <link rel="stylesheet" href="experiments.css" />
+    <link rel="stylesheet" href="validation.css" />
   </head>
   <body>
     <header>
@@ -17,7 +19,23 @@
     <main>
       <p id="imported" hidden>已带入课程参数。切换到「排布」可继续增加轨道面和每面星数。</p>
       <div id="orbit-studio-cn">
-        <h3>自由实验室</h3>
+        <div class="lab-bar">
+          <h1>自由实验室</h1>
+          <nav id="os-pages" aria-label="实验视图">
+            <button data-page="edit" aria-pressed="true">场景编辑</button>
+            <button data-page="plans" aria-pressed="false">方案对比</button>
+            <button data-page="timeline" aria-pressed="false">时间分析</button>
+            <button data-page="validation" aria-pressed="false">模型验证</button>
+          </nav>
+          <button class="btn btn-primary" id="os-snap">保存方案</button>
+        </div>
+        <form id="os-archive" hidden>
+          <label>方案名<input id="os-planname" maxlength="30" autocomplete="off" required /></label>
+          <button class="btn btn-primary">保存并设为基准</button>
+          <button class="btn" type="button" id="os-dismiss">取消</button>
+          <small>副本仅存于本机浏览器，后续编辑不改变已存方案。</small>
+        </form>
+        <div class="lab-notice" role="status" id="os-message" hidden></div>
         <div class="os-row" id="os-layers" role="group" aria-label="可独立开关的图层">
           <label class="form-check"
             ><input class="form-check-input" type="checkbox" id="os-layer0" checked /><span
@@ -56,6 +74,20 @@
           ><span id="os-crosskey"><i class="os-x"></i>跨层链路</span
           ><span id="os-taskkey"><b class="os-routeink">⟶</b> 任务</span>
         </div>
+        <div id="os-boardnote" class="lab-notice" hidden>
+          <span id="os-boardexplain"></span>
+          <button id="os-hold" class="btn"></button>
+        </div>
+        <section id="os-validation" hidden aria-label="参考算例验证">
+          <div class="lab-line">
+            <h2>固定算例验证</h2>
+            <button id="os-verify" class="btn">重新计算</button>
+          </div>
+          <p class="lab-help">
+            用本页的计算代码复算固定场景，与预先独立生成的参考值比较。结果只反映这些算例的一致性，不代表当前方案的真实轨道精度。
+          </p>
+          <div id="os-evidence" aria-live="polite"></div>
+        </section>
         <div id="os-main">
           <div id="os-mapwrap">
             <div id="os-world">
@@ -97,7 +129,9 @@
           <div id="os-params">
             <div id="os-modes" class="os-row" role="group" aria-label="编辑内容">
               <button class="btn" id="os-design" type="button" aria-pressed="true">排布</button>
-              <button class="btn" id="os-elements" type="button" aria-pressed="false">单星状态</button>
+              <button class="btn" id="os-elements" type="button" aria-pressed="false">
+                单星状态
+              </button>
               <button class="btn" id="os-cards" type="button" aria-pressed="false">算力</button>
             </div>
             <div id="os-chooser" class="os-row" role="group" aria-label="要编辑的轨道层">
@@ -181,6 +215,79 @@
               <div class="text-small text-muted">SGP4 · satellite.js 6.0.1 · TEME</div>
             </div>
           </div>
+          <section id="os-analysis" hidden>
+            <div class="lab-line" id="os-planpick">
+              <label for="os-baseline">基准</label>
+              <select id="os-baseline"></select>
+            </div>
+            <label class="form-check text-small" id="os-ghostbox" hidden>
+              <input type="checkbox" id="os-ghost" />叠加基准星位
+              <span class="lab-hollow">空心圆</span>
+            </label>
+            <p id="os-conditions" class="lab-help"></p>
+            <div id="os-plans" hidden>
+              <div class="lab-line" id="os-planops">
+                <button id="os-copy" class="btn">载入副本</button>
+                <button id="os-unload" class="btn" hidden>撤销载入</button>
+                <button id="os-drop" class="btn">移除基准</button>
+                <button id="os-undo" class="btn" hidden>撤销移除</button>
+              </div>
+              <div id="os-instant"></div>
+              <details id="os-differences" hidden>
+                <summary>查看参数变化</summary>
+                <div id="os-diffrows"></div>
+              </details>
+              <div class="lab-line">
+                <button id="os-editplan" class="btn">继续编辑</button>
+                <button id="os-serieslink" class="btn">比较一段时间 →</button>
+              </div>
+            </div>
+            <div id="os-timeline" hidden>
+              <div class="lab-line">
+                <select id="os-duration" aria-label="分析时长">
+                  <option value="7200">前 2 小时</option>
+                  <option value="21600">前 6 小时</option>
+                  <option value="86400">全天 24 小时</option>
+                </select>
+                <select id="os-stepsec" aria-label="采样间隔">
+                  <option value="10">每 10 秒</option>
+                  <option value="60" selected>每分钟</option>
+                  <option value="300">每 5 分钟</option>
+                </select>
+                <button id="os-calculate" class="btn btn-primary">计算曲线</button>
+              </div>
+              <progress id="os-progress" hidden></progress>
+              <p id="os-job" role="status" class="lab-help"></p>
+              <div id="os-curves" hidden>
+                <div class="lab-line">
+                  <select id="os-metric" aria-label="绘图指标">
+                    <option value="visible">可接入卫星数</option>
+                    <option value="latency">往返时延 (ms)</option>
+                    <option value="links">星间链路数</option>
+                    <option value="hops">单程跳数</option>
+                    <option value="maxEl">最高仰角 (°)</option>
+                  </select>
+                  <span class="lab-current">当前</span>
+                  <span class="lab-base" id="os-otherkey">基准</span>
+                </div>
+                <div class="lab-chart">
+                  <canvas
+                    id="os-curve"
+                    role="slider"
+                    tabindex="0"
+                    aria-label="实验时刻，方向键切换采样点"
+                    aria-valuemin="0"
+                  ></canvas>
+                </div>
+                <div id="os-sample" class="tabular-nums"></div>
+                <div id="os-highlights" class="lab-line"></div>
+                <div id="os-summary"></div>
+                <p class="lab-help">
+                  点击或拖动曲线回看地球。区间按左端采样，末点只供回看，短暂过境可能漏掉。各时刻分别试发一次任务，按当时星位计算，不计排队，平均时延只含可达样本。差值为当前减基准，百分比之差用百分点表示。
+                </p>
+              </div>
+            </div>
+          </section>
           <div id="os-task" hidden>
             <div class="os-row os-action">
               <button type="button" class="btn btn-primary" id="os-play">播放任务</button>
@@ -227,7 +334,20 @@
             </div>
           </div>
           <div id="os-orbit">
-            <button type="button" class="btn" id="os-run">运行轨道 60×</button>
+            <div class="lab-clock">
+              <button type="button" class="btn" id="os-run">运行轨道 60×</button>
+              <button type="button" class="btn" id="os-zero" title="回到初始历元">归零</button>
+              <label
+                >历元后<input
+                  type="number"
+                  min="0"
+                  max="86400"
+                  step="1"
+                  id="os-seconds"
+                  aria-label="历元后秒数"
+                />秒</label
+              >
+            </div>
             <label class="form-label" for="os-time"
               ><span class="os-split text-small"
                 ><span id="os-date"></span><output id="os-clock" for="os-time"></output
@@ -264,7 +384,7 @@
         </div>
         <div class="text-small text-destructive" role="alert" id="os-warn" hidden></div>
         <details id="os-dyn">
-          <summary class="cursor-interaction">历元、坐标与传播校验</summary>
+          <summary class="cursor-interaction">历元、坐标与传播模型差异</summary>
           <div class="os-stack">
             <div class="viz-controls">
               <label class="form-label"
@@ -289,7 +409,10 @@
             >
             <div class="text-small" id="os-ref"></div>
             <div class="table-responsive">
-              <table class="table table-sm tabular-nums text-small" aria-label="卫星时刻状态及相对状态">
+              <table
+                class="table table-sm tabular-nums text-small"
+                aria-label="卫星时刻状态及相对状态"
+              >
                 <thead>
                   <tr>
                     <th>参考系</th>
@@ -336,7 +459,8 @@
             ><span id="os-returnrule">最高仰角接入 · 原路回传</span>
           </div>
           <div id="os-times" class="os-row text-small text-muted">
-            <span>接入开销 12 ms</span><span>计算按四等份并行</span><span>回传 1 kB · 25 Mbit/s</span>
+            <span>接入开销 12 ms</span><span>计算按四等份并行</span
+            ><span>回传 1 kB · 25 Mbit/s</span>
           </div>
         </details>
         <div class="os-row text-small text-muted">
@@ -350,11 +474,19 @@
     <script src="../src/mechanics.js"></script>
     <script src="../vendor/satellite-6.0.1.min.js"></script>
     <script src="../src/topology.js"></script>
+    <script src="../src/coverage.js"></script>
+    <script src="../src/evaluation.js"></script>
     <script src="propagation.js"></script>
     <script src="network.js"></script>
     <script src="settings.js"></script>
-    <script src="viewer.js"></script>
+    <script src="viewer.js?v=2.3.0"></script>
     <script src="inspector.js"></script>
-    <script src="studio.js"></script>
+    <script src="series.js"></script>
+    <script src="reference.js"></script>
+    <script src="contact.js"></script>
+    <script src="validation.js"></script>
+    <script src="timeline.js"></script>
+    <script src="experiments.js"></script>
+    <script src="studio.js?v=2.3.0"></script>
   </body>
 </html>

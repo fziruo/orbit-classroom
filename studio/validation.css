@@ -1,0 +1,203 @@
+#os-evidence {
+  --ev-green: #067460;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 20px;
+  margin-top: 16px;
+  font-variant-numeric: tabular-nums;
+}
+#os-evidence .ev-head,
+#os-evidence .ev-case-name {
+  display: flex;
+  align-items: baseline;
+  gap: 5px 12px;
+  flex-wrap: wrap;
+}
+#os-evidence .ev-case-name {
+  justify-content: space-between;
+  color: var(--foreground);
+}
+#os-evidence h3 {
+  font-size: 17px;
+}
+#os-evidence h4 {
+  font-size: 15px;
+  margin: 0;
+}
+#os-evidence .ev-ok,
+#os-evidence .ev-fail {
+  color: var(--ev-green);
+  font-size: 13px;
+  font-weight: 600;
+}
+#os-evidence .ev-fail {
+  color: var(--red);
+}
+#os-evidence .ev-source,
+#os-evidence .ev-spec,
+#os-evidence .ev-edge {
+  color: var(--muted-foreground);
+  font-size: 13px;
+}
+#os-evidence .ev-source {
+  margin-left: auto;
+}
+#os-evidence .ev-spec {
+  margin: 8px 0;
+}
+#os-evidence .ev-cases,
+#os-evidence .ev-contacts {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  margin-top: 10px;
+  gap: 10px;
+}
+#os-evidence .ev-cases button {
+  display: grid;
+  gap: 5px;
+  text-align: left;
+  font-size: 13px;
+  color: var(--muted-foreground);
+  padding: 10px 12px;
+}
+#os-evidence .ev-cases button[aria-pressed='true'] {
+  background: #eff5ff;
+  box-shadow: inset 0 0 0 1px var(--blue);
+  border-color: var(--blue);
+}
+#os-evidence .ev-cases b {
+  font-size: 14px;
+}
+#os-evidence .ev-cases [aria-pressed='true'] b {
+  color: var(--blue);
+}
+#os-evidence table {
+  font-size: 13px;
+}
+#os-evidence th,
+#os-evidence td {
+  padding: 6px 10px;
+  text-align: right;
+}
+#os-evidence th:first-child {
+  width: 32%;
+  text-align: left;
+}
+#os-evidence tbody th {
+  font-weight: 400;
+}
+#os-evidence thead {
+  background: #f3f6fc;
+}
+#os-evidence .ev-plot th:first-child {
+  width: 98px;
+}
+#os-evidence .ev-plot th small {
+  float: left;
+  color: var(--muted-foreground);
+  font-size: 12px;
+  font-weight: 400;
+}
+#os-evidence .ev-metric {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 106px;
+  align-items: center;
+}
+#os-evidence .ev-track,
+#os-evidence .ev-track span {
+  display: block;
+  height: 8px;
+  border-radius: 2px;
+  background: #edf2fa;
+}
+#os-evidence .ev-track span {
+  background: var(--blue);
+}
+#os-evidence td:last-child .ev-track span {
+  background: #0a9186;
+}
+#os-evidence td .ev-fail .ev-track span {
+  background: var(--red);
+}
+#os-evidence .ev-ground {
+  padding-top: 15px;
+  border-top: 1px solid var(--border);
+}
+#os-evidence .ev-contacts {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 18px;
+}
+#os-evidence .ev-contact .ev-case-name {
+  margin-bottom: 6px;
+}
+#os-evidence .ev-edge {
+  margin: 6px 0 0;
+}
+#os-evidence .ev-edge.ev-fail {
+  color: var(--red);
+}
+#os-evidence .ev-different,
+#os-evidence .ev-why {
+  color: #784510;
+  background: #fff7e6;
+}
+#os-evidence .ev-why {
+  margin: 14px 0 0;
+  padding: 9px 12px;
+  font-size: 14px;
+  border-left: 3px solid #d79537;
+}
+#os-evidence .lab-help {
+  margin: 9px 0 0;
+}
+@container (max-width: 940px) {
+  #os-evidence .ev-cases {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  #os-evidence .ev-contacts {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+@container (max-width: 640px) {
+  #os-evidence .ev-source {
+    margin: 0;
+  }
+  #os-evidence .ev-plot th:first-child {
+    width: 64px;
+  }
+  #os-evidence .ev-plot th small {
+    display: block;
+    float: none;
+  }
+  #os-evidence .ev-metric {
+    grid-template-columns: auto;
+    gap: 4px;
+  }
+  #os-evidence .ev-metric .ev-track {
+    order: 1;
+  }
+  #os-evidence th,
+  #os-evidence td {
+    padding: 6px 4px;
+  }
+  #os-evidence .ev-cases {
+    gap: 6px;
+  }
+  #os-evidence .ev-cases button {
+    padding: 8px;
+  }
+}
+@container (max-width: 410px) {
+  #os-evidence .ev-cases button {
+    font-size: 12px;
+  }
+  #os-evidence .ev-case-name {
+    gap: 1px 6px;
+  }
+  #os-evidence .ev-cases b {
+    font-size: 13px;
+  }
+  #os-evidence .ev-plot th small {
+    font-size: 11px;
+  }
+}
