@@ -6,7 +6,7 @@
     <meta name="theme-color" content="#f5f7fb" />
     <meta
       name="description"
-      content="用可旋转的三维地球，动手理解卫星高度、倾角、升交点赤经、轨道六根数与 Walker 星座。七个互动实验，开源、免费、可离线。"
+      content="用可旋转的三维地球，动手理解卫星高度、倾角、升交点赤经、轨道六根数与 Walker 星座。十二个互动实验，开源、免费、可离线。"
     />
     <title>轨道教室 · Orbit Classroom</title>
     <link rel="icon" href="assets/orbit.svg" type="image/svg+xml" />
@@ -26,7 +26,8 @@
           ><span>Orbit Classroom</span></a
         >
         <nav aria-label="主导航">
-          <a class="active" href="index.html" aria-current="page"><i data-icon="book"></i>互动课程</a>
+          <a class="active" href="index.html" aria-current="page"><i data-icon="book"></i>轨道基础</a>
+          <a class="design-link" href="./design/index.html">星座设计</a>
           <a href="./studio/index.html"><i data-icon="lab"></i>自由实验室</a>
           <button id="dictionary"><i data-icon="library"></i>参数词典</button>
           <a
@@ -41,7 +42,7 @@
       </div>
     </header>
     <main class="wrap">
-      <nav id="lessons" aria-label="七个轨道实验"></nav>
+      <nav id="lessons" aria-label="轨道基础七课"></nav>
       <div class="heading">
         <div>
           <div class="kicker" id="eyebrow"></div>
@@ -147,6 +148,18 @@
         <span>球形地球 · 二体模型 · 真实比例</span><button id="limits">模型与数据来源</button
         ><a id="transfer" href="studio/index.html">带入自由实验室 <i data-icon="open"></i></a>
       </footer>
+      <section class="route">
+        <div>
+          <div class="kicker">星座设计篇　/　08 — 12</div>
+          <h2>从一颗卫星到一套星座方案</h2>
+          <p>看地面覆盖，比较 24 颗卫星的三种排布，再按任务要求设计多层星座。</p>
+        </div>
+        <div>
+          <a href="design/index.html?lesson=9" id="as-plan" hidden>带入当前星座 →</a
+          ><a href="design/index.html">开始设计篇 →</a
+          ><a href="design/index.html?lesson=12">直接做综合设计</a>
+        </div>
+      </section>
     </main>
     <dialog id="modal" aria-labelledby="mtitle">
       <div class="dialog-head">

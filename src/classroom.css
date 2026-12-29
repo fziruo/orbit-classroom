@@ -1169,3 +1169,68 @@ dialog::backdrop {
     transition: none !important;
   }
 }
+.route {
+  padding: 24px 28px;
+  background: linear-gradient(115deg, #e6efff, #f2f8ff);
+  border-radius: 15px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 15px;
+  flex-wrap: wrap;
+  margin-bottom: 32px;
+}
+.route p {
+  font-size: 14px;
+  color: #405574;
+  margin-top: 6px;
+}
+.route a {
+  color: #1c50c2;
+  font-size: 14px;
+  font-weight: 600;
+  margin-right: 16px;
+}
+.route a:hover {
+  text-decoration: underline;
+}
+@media (max-width: 960px) {
+  .mast nav {
+    gap: 14px;
+  }
+  .mast .github {
+    padding-left: 12px;
+  }
+}
+@media (max-width: 680px) {
+  .mast nav .github {
+    display: none;
+  }
+  .mast nav {
+    font-size: 12px;
+    gap: 10px;
+  }
+  .mast nav .active {
+    display: none;
+  }
+  .mast .brand img {
+    width: 26px;
+  }
+  .mast .brand {
+    gap: 3px;
+  }
+  .mast .brand strong {
+    font-size: 16px;
+  }
+  .route {
+    padding: 16px;
+  }
+}
+@media (max-width: 370px) {
+  .mast .brand img {
+    display: none;
+  }
+  .mast nav {
+    gap: 8px;
+  }
+}

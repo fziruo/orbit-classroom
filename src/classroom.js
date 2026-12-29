@@ -172,6 +172,9 @@
         history.replaceState(null, '', '?' + parameters());
       } catch {}
     }
+    $('as-plan').hidden = idx < 5;
+    $('as-plan').href =
+      'design/index.html?' + new URLSearchParams({ ...l, from: 'course', t: Math.floor(t), lesson: 9 });
     $('transfer').href =
       'studio/index.html?' + new URLSearchParams({ ...l, t: Math.floor(t), from: idx + 1 });
   }
@@ -410,7 +413,7 @@
       scene.yaw = stored?.yaw ?? clamp(+qs.get('yaw') || 0, -360, 360);
       scene.lat = stored?.lat ?? clamp(+qs.get('lat') || 0, -90, 90);
     }
-    $('eyebrow').textContent = '实验 ' + pad(idx + 1) + ' / 07　·　' + lesson.name;
+    $('eyebrow').textContent = '轨道基础篇　/　实验 ' + pad(idx + 1) + '　·　' + lesson.name;
     $('question').textContent = lesson.question;
     document.title = lesson.name + ' · 轨道教室';
     $('concept').textContent = lesson.concept;
@@ -418,7 +421,7 @@
       '<p>' + lesson.text[0] + '</p><code>' + lesson.formula + '</code><p>' + lesson.text[1] + '</p>';
     $('theory').open = false;
     $('previous').disabled = idx === 0;
-    $('next').querySelector('span').textContent = idx === 6 ? '自由实验室' : '下一课';
+    $('next').querySelector('span').textContent = idx === 6 ? '进入星座设计' : '下一课';
     if (canvas.clientWidth < 500 && !init && !reset) window.scrollTo(0, 0);
     controls();
     quiz();
@@ -438,7 +441,7 @@
     if (idx < 6) openLesson(idx + 1);
     else {
       remember();
-      location.href = $('transfer').href;
+      location.href = 'design/index.html?lesson=8';
     }
   };
   $('previous').onclick = () => openLesson(idx - 1);

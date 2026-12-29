@@ -13,10 +13,10 @@
   const clip = (x, a, b) => min(b, max(a, x)),
     pad = (x) => String(x).padStart(2, '0');
   const other = {
-    lat: ['站点纬度', -90, 90, 1, '°', 35],
-    lon: ['站点经度', -180, 180, 1, '°', 110],
-    cut: ['最低仰角', 5, 60, 1, '°', 25],
-    reach: ['星间距离上限', 500, 8500, 50, ' km', 6500],
+    lat: ['站点纬度', -90, 90, 0.1, '°', 35],
+    lon: ['站点经度', -180, 180, 0.1, '°', 110],
+    cut: ['最低仰角', 0, 70, 1, '°', 25],
+    reach: ['星间距离上限', 500, 15000, 50, ' km', 6500],
     up: ['地面净上行', 5, 60, 0.5, ' Mbit/s', 21],
     size: ['请求数据量', 10, 1500, 10, ' kB', 440],
   };
@@ -2680,6 +2680,36 @@
   try {
     startup = JSON.parse(localStorage.getItem(version));
   } catch {}
+  if (params.get('from') === 'design') {
+    try {
+      const d = JSON.parse(decodeURIComponent(location.hash.slice(1)));
+      if (Array.isArray(d.layers) && d.layers.length >= 1 && d.layers.length <= 3) {
+        const fields = ['h', 'i', 'p', 's', 'f', 'kind', 'o', 'u'];
+        const cfgIn = d.layers.map((l) => ({
+          ...Object.fromEntries(fields.map((k) => [k, l[k]])),
+          e: 0,
+          w: 0,
+        }));
+        startup = {
+          modelContent: {
+            version,
+            cfg: cfgIn,
+            layers: [true, cfgIn.length >= 2, cfgIn.length === 3],
+            epoch: d.epoch,
+            t: d.t,
+            opt: d.opts,
+            cross: d.cross !== false,
+          },
+          privateContent: {},
+        };
+        const info = document.getElementById('imported');
+        info.hidden = false;
+        info.textContent =
+          '已带入设计篇的轨道层、地面站、历元和时刻。A、B、C 对应第 1、2、3 层。通信与算力角色采用实验室示例配置。';
+        document.getElementById('home').href = '../design/index.html?lesson=' + numeric(d.n, 8, 12, 12);
+      }
+    } catch {}
+  }
   if (Number.isInteger(opened) && opened >= 1 && opened <= 7) {
     const l = { ...base[0] };
     for (const k of ['p', 's', 'f', 'h', 'i', 'o', 'u', 'w', 'e'])

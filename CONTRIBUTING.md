@@ -11,6 +11,7 @@
 ## 提交前
 
 - 运行 `npm test`，确认现有检验通过。
-- 打开 `index.html` 和 `studio/index.html`，检查离线使用、参数重置、播放和小屏布局。
+- 打开 `index.html`、`design/index.html` 和 `studio/index.html`，检查离线使用、参数重置、播放和小屏布局。
+- 修改设计篇时，按 [设计练习](docs/design.md) 交叉核验默认算例，再检查链接复现、时间条回看与报告下载。
 - 确认分享链接能恢复参数。使用第三方资料时，在 `NOTICE.md` 补充许可和来源。
 - 通过 Pull Request 描述做了什么、如何验证。提交贡献时请确认可按本仓库 MIT 许可发布。

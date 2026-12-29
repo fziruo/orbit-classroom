@@ -1,8 +1,26 @@
 # 轨道教室 · Orbit Classroom
 
-在三维地球上拖动一个参数，预测卫星会怎样运动，再用轨道、数值和一道小题检查自己的理解。适合第一次接触航天轨道的自学者，也适合课堂投屏演示。
+从一颗卫星出发，学会为具体任务设计星座。前七课用三维地球解释轨道参数，后五课让你比较构型、检查覆盖与连通性，完成一份可复现的初步设计报告。适合自学与课堂演示。
 
-**[开始第一课](https://fziruo.github.io/orbit-classroom/)** · [自由实验室](https://fziruo.github.io/orbit-classroom/studio/) · [下载离线版](https://github.com/fziruo/orbit-classroom/archive/refs/heads/main.zip) · [模型与假设](docs/model.md)
+**[从基础开始](https://fziruo.github.io/orbit-classroom/)** · **[星座设计篇](https://fziruo.github.io/orbit-classroom/design/)** · [自由实验室](https://fziruo.github.io/orbit-classroom/studio/) · [下载离线版](https://github.com/fziruo/orbit-classroom/archive/refs/heads/main.zip)
+
+## 星座设计篇 · 从需求到方案
+
+**24 颗卫星怎么分到各个轨道面？** 在[第 9 课](https://fziruo.github.io/orbit-classroom/design/?lesson=9)比较 3 × 8、4 × 6、6 × 4 三种排布。时间条可以点击，定位一次中断，再看看当时的地球和卫星。三个基准方案固定，另有一个可自由改动的方案。
+
+![星座构型对照实验及单站覆盖时间条](docs/design.png)
+
+| 课程 | 动手任务 |
+| --- | --- |
+| [08 星地覆盖](https://fziruo.github.io/orbit-classroom/design/?lesson=8) | 观察首星地面轨迹、覆盖半径和地面站的可见时段 |
+| [09 同星数排布](https://fziruo.github.io/orbit-classroom/design/?lesson=9) | 锁定总星数，区分时间覆盖率与最长中断 |
+| [10 多层组合](https://fziruo.github.io/orbit-classroom/design/?lesson=10) | 分别编辑最多三个壳层，区分新增覆盖和重复覆盖 |
+| [11 性能评价](https://fziruo.github.io/orbit-classroom/design/?lesson=11) | 分别检验单站覆盖和星间网络连通性 |
+| [12 综合设计](https://fziruo.github.io/orbit-classroom/design/?lesson=12) | 定义卫星预算与性能门槛，比较、复核并导出报告 |
+
+「我的方案」跨课保留。第 12 课可选择中纬度站、高纬度站、连续组网三个示例任务，或自定条件。报告给出模型、参数、对照结果、个人取舍和复现链接。详见[设计练习与指标口径](docs/design.md)。
+
+## 轨道基础篇
 
 ![轨道教室的高度实验，显示三维地球、可调高度、绕行周期和速度](docs/classroom.png)
 
@@ -13,7 +31,7 @@
 3. 按播放，比较相同时间内两颗卫星各走了多少。打开「高度和半长轴有什么关系？」查看解释。
 4. 用「分享实验」把参数、视角和相对时间发给同学，对方可以从同一画面接着操作。
 
-## 七个互动实验
+### 基础七课
 
 | 课程 | 建议尝试 | 观察重点 |
 | --- | --- | --- |
@@ -38,20 +56,22 @@
 
 ## 离线使用与开发
 
-完整解压 ZIP 后双击根目录的 `index.html` 即可，不需要安装依赖或注册账号。请保留同级资源目录。地球纹理和 SGP4 库均随仓库提供。离线时分享按钮仍会生成指向在线站点的链接。
+完整解压 ZIP 后双击根目录的 `index.html` 即可，设计篇也可以直接打开 `design/index.html`。不需要安装依赖或注册账号。请保留同级资源目录。地球纹理和 SGP4 库均随仓库提供。离线时分享按钮仍会生成指向在线站点的链接。
 
 开发时可选用静态服务器，在仓库目录运行 `python -m http.server 8000` 后访问 <http://localhost:8000/>。使用 Node.js 22 或更新版本运行 `npm test`，无需安装依赖。
 
 | 文件 | 用途 |
 | --- | --- |
-| [src/mechanics.js](src/mechanics.js) | 两个入口共享的轨道计算 |
+| [src/mechanics.js](src/mechanics.js) | 基础课程、设计篇和实验室共享的轨道计算 |
+| [src/evaluation.js](src/evaluation.js) | 覆盖、时间统计、链路、连通性与阈值检验 |
+| [design/](design/) | 构型编辑、三维和地图视图、任务复核与报告 |
 | [src/lessons.js](src/lessons.js) | 课程、参数范围、解释、词典和题目 |
 | [src/scene.js](src/scene.js) · [src/earth.js](src/earth.js) | 三维投影、遮挡、角度标注和地球纹理 |
 | [src/classroom.js](src/classroom.js) | 参数联动、时间控制和分享链接 |
 | [studio/](studio/) | 进阶实验室 |
 | [tests/](tests/) | 轨道计算及离线资源检查 |
 
-课题完成进度和实验室状态保存在当前浏览器。项目不含统计脚本或后端服务。使用在线版时，静态托管服务会收到网页请求及网址参数。请勿在共享设备的实验室中输入私密数据。
+课程进度、最近设计和实验室状态保存在当前浏览器。项目不含统计脚本或后端服务。使用在线版时，静态托管服务会收到网页请求及网址查询参数。分享设计时，接收人可查看构型、观测和任务条件。请勿在共享设备的实验室中输入私密数据。
 
 欢迎通过 [Issues](https://github.com/fziruo/orbit-classroom/issues) 提交容易误解的概念、公式校核和新课题建议。参见 [贡献说明](CONTRIBUTING.md)。
 
