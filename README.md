@@ -1,81 +1,83 @@
 # 轨道教室 · Orbit Classroom
 
-**同样 24 颗卫星，怎样排布能缩短地面站的最长中断时间？**
+**从轨道基础到星座构型设计**
 
-轨道教室是一套面向初学者的中文互动课程。通过 12 个实验，你会从三维地球上的一颗卫星出发，学会描述轨道、搭建星座、比较地面覆盖与星间连通性，最后用一份可复现的设计报告说明自己的选择。
+轨道教室是一款面向初学者的中文开源教学工具。你可以在三维地球上调整轨道参数，观察卫星的运动轨迹，逐步搭建星座，并用仿真结果解释自己的设计选择。
 
-**[从第 01 课开始 →](https://fziruo.github.io/orbit-classroom/?lesson=1)**　·　[下载离线版](https://github.com/fziruo/orbit-classroom/archive/refs/heads/main.zip)
+项目包含 12 节互动课程和一个可独立使用的自由实验室。
 
-## 第一次动手，先看一颗卫星
+- **轨道基础（01–07）**　通过单星实验认识轨道六根数，再学习如何将多颗卫星分布到不同轨道面上。
+- **星座设计（08–12）**　根据地面站的任务需求，比较不同构型的覆盖与连通性，完成初步设计报告。
+- **自由实验室**　自定义多层星座，比较轨道传播模型，观察通信卫星与计算卫星如何协作。
 
-轨道越高，卫星绕地球一圈要花的时间越长，还是越短？先猜一猜，再用 30 秒验证。
+**[在线体验](https://fziruo.github.io/orbit-classroom/?lesson=1)**　·　[星座设计篇](https://fziruo.github.io/orbit-classroom/design/?lesson=8)　·　[自由实验室](https://fziruo.github.io/orbit-classroom/studio/)　·　[下载离线版](https://github.com/fziruo/orbit-classroom/archive/refs/heads/main.zip)
 
-1. 打开第 01 课，记下 **550 km** 圆轨道的绕行周期和速度。
-2. 选 **1200 km**，保留「对照初始轨道」。青色实线是当前轨道，白色虚线是原来的轨道。
-3. 点播放，比较相同时间内哪颗卫星转过的角度更大。白色空心点标记原轨道上的卫星。点「讲解与自测」，核对你的解释。
+[![第 06 课的三维星座与参数面板，六种颜色分别标出六个轨道面](docs/classroom.png)](https://fziruo.github.io/orbit-classroom/?lesson=6&kind=star&p=6&s=8&ref=0&t=300)
 
-[![打开第 01 课模拟 12 分钟后的画面，比较青色的 1200 km 圆轨道与白色虚线的 550 km 圆轨道](docs/classroom.png)](https://fziruo.github.io/orbit-classroom/?lesson=1&h=1200&t=720)
+*第 06 课 · Walker-Star 星座。图中有 6 个轨道面，每面 8 颗卫星。点击图片可打开相同的实验设置。*
 
-## 轨道基础篇 · 01–07
+## 课程体系
 
-前五课每次只关注一个问题。学完后，试着向同学描述一颗卫星的轨道有多大、是什么形状、朝向哪里，以及卫星从哪里出发。
+### 轨道基础篇 · 01–07
 
-| 课程 | 动手试一试 | 你能解释吗？ |
+前五课介绍轨道的大小、形状和空间朝向，以及卫星在轨道上的初始位置。第 06、07 课介绍 Walker 星座中轨道面的分布和相邻轨道面之间的相位关系。
+
+| 课程 | 实验内容 | 观察重点 |
 | --- | --- | --- |
-| [01 轨道高度](https://fziruo.github.io/orbit-classroom/?lesson=1) | 对比两条不同高度的圆轨道 | 为什么轨道越高，绕一圈越久？ |
-| [02 轨道倾角](https://fziruo.github.io/orbit-classroom/?lesson=2) | 比较 60° 和 120° | 为什么星下点的最高纬度相同，绕行方向却不同？ |
-| [03 升交点赤经](https://fziruo.github.io/orbit-classroom/?lesson=3) | 从北极上方观察，改变 Ω | 倾角不变时，轨道面怎样转动？ |
-| [04 偏心率](https://fziruo.github.io/orbit-classroom/?lesson=4) | 固定半长轴，逐渐增大 e | 近地点和远地点各向哪里移动？ |
-| [05 轨道内位置](https://fziruo.github.io/orbit-classroom/?lesson=5) | 分别改变近地点幅角 ω 和初始真近点角 ν₀ | 哪个转动椭圆，哪个移动卫星？ |
+| [01 轨道高度](https://fziruo.github.io/orbit-classroom/?lesson=1) | 对比 550 km 和 1200 km 的圆轨道 | 绕行周期与轨道速度 |
+| [02 轨道倾角](https://fziruo.github.io/orbit-classroom/?lesson=2) | 对比 60° 和 120° 的轨道 | 星下点的纬度范围与绕行方向 |
+| [03 升交点赤经](https://fziruo.github.io/orbit-classroom/?lesson=3) | 固定倾角，改变升交点赤经 Ω | 升交点的位置与轨道面的朝向 |
+| [04 偏心率](https://fziruo.github.io/orbit-classroom/?lesson=4) | 固定半长轴，增大偏心率 e | 近地点与远地点的高度变化 |
+| [05 轨道内位置](https://fziruo.github.io/orbit-classroom/?lesson=5) | 分别改变近地点幅角 ω 和初始真近点角 ν₀ | 椭圆的朝向与卫星在椭圆上的位置 |
+| [06 轨道面](https://fziruo.github.io/orbit-classroom/?lesson=6) | 切换 Walker-Δ 与 Walker-Star | 相邻轨道面的升交点赤经差 |
+| [07 相位因子](https://fziruo.github.io/orbit-classroom/?lesson=7) | 固定轨道面，改变相位因子 F | 相邻面上同编号卫星的相对位置 |
 
-现在把一颗卫星扩展到 **24 颗**。先把它们分到不同轨道面，再让相邻面上的卫星彼此错开。用这两步读懂常见的 Walker 星座排布。
+初次使用可以打开[第 01 课的双轨道对照](https://fziruo.github.io/orbit-classroom/?lesson=1&h=1200&t=720)。青色实线表示 1200 km 的圆轨道，白色虚线表示初始的 550 km 圆轨道。点击播放，可比较两颗卫星在相同时间内转过的角度。每课都附有「讲解与自测」，常用符号可在「参数词典」中查阅。
 
-| 课程 | 动手试一试 | 你能解释吗？ |
+### 星座设计篇 · 08–12
+
+卫星陆续进入和离开地面站的视野。**时间覆盖率**表示观测期间至少有一颗卫星可见的时间占比。**最长中断**表示地面站连续看不到任何卫星的最长时间。
+
+| 课程 | 实验内容 | 观察重点 |
 | --- | --- | --- |
-| [06 轨道面](https://fziruo.github.io/orbit-classroom/?lesson=6) | 保持 4 面、每面 6 颗，切换 Walker-Δ 和 Walker-Star | 相邻轨道面的升交点赤经差怎样变化？ |
-| [07 相位因子](https://fziruo.github.io/orbit-classroom/?lesson=7) | 把相位因子 F 从 0 调到 2 | 为什么轨道面没动，卫星却错开了？ |
+| [08 星地覆盖](https://fziruo.github.io/orbit-classroom/design/?lesson=8) | 将最低仰角从 10° 提高到 30° | 单星覆盖范围与过境时长 |
+| [09 同星数排布](https://fziruo.github.io/orbit-classroom/design/?lesson=9) | 比较 24 颗卫星的三种排布 | 各方案的时间覆盖率与最长中断 |
+| [10 多层组合](https://fziruo.github.io/orbit-classroom/design/?lesson=10) | 对照各层单独和合并后的可见时段 | 新增覆盖与重复覆盖 |
+| [11 性能评价](https://fziruo.github.io/orbit-classroom/design/?lesson=11) | 调整星间链路的距离上限 | 单站可见性与全网连通性的区别 |
+| [12 综合设计](https://fziruo.github.io/orbit-classroom/design/?lesson=12) | 设定卫星数量上限和性能指标，复核并导出方案 | 设计取舍与结论的稳定性 |
 
-基础篇每课都有概念说明和随堂一问。第 02、03 课可以点「看卫星从南向北穿过赤道」，从侧面辨认升交点。第 07 课固定 4 面 × 6 颗，专门观察相位变化。拖动地球可以旋转视角，键盘聚焦地球后可用方向键旋转、空格键播放或暂停。忘记符号时，打开「参数词典」就能回到对应实验。
+第 09 课的三种排布分别为 A（3 × 8）、B（4 × 6）和 C（6 × 4）。其中 3 × 8 表示 3 个轨道面，每面 8 颗卫星。在默认观测条件下，方案 B 和 C 的时间覆盖率相差不到 1 个百分点，最长中断却相差 72 分钟。
 
-## 星座设计篇 · 08–12
+[![第 09 课的覆盖时间条，展示三种 24 星排布与自定义方案的可见时段](docs/design.png)](https://fziruo.github.io/orbit-classroom/design/?lesson=9)
 
-把观察位置换到一座地面站。**一天下来总共能看见卫星多久？最长要等多久才能再看见一颗？** 带着这两个问题，比较 3 面 × 8 颗、4 面 × 6 颗和 6 面 × 4 颗三种排布。
+*第 09 课 · 每行代表一种构型。灰色表示无星可见，蓝色表示一颗可见，绿色表示至少两颗可见。进入实验后，点击时间条可回看对应时刻的星座位置。*
 
-| 课程 | 动手试一试 | 你能解释吗？ |
-| --- | --- | --- |
-| [08 星地覆盖](https://fziruo.github.io/orbit-classroom/design/?lesson=8) | 把最低仰角从 10° 提高到 30° | 地面站能看见这颗卫星的时段有什么变化？ |
-| [09 同星数排布](https://fziruo.github.io/orbit-classroom/design/?lesson=9) | 比较三种排布，定位最长中断 | 覆盖率接近，最长中断也会接近吗？ |
-| [10 多层组合](https://fziruo.github.io/orbit-classroom/design/?lesson=10) | 给星座加一层，对齐两层的可见时段 | 第二层填补了哪些空档，哪些时段重复覆盖？ |
-| [11 性能评价](https://fziruo.github.io/orbit-classroom/design/?lesson=11) | 在组网示例里缩短星间链路的距离上限 | 地面站看得见卫星，全网就能连通吗？ |
-| [12 综合设计](https://fziruo.github.io/orbit-classroom/design/?lesson=12) | 设定卫星预算和指标，复核方案并导出报告 | 你为什么选择这套构型？换一天还有同样的结论吗？ |
+### 综合练习与设计报告
 
-下图是第 09 课的时间条。每一行代表一个方案，灰色表示地面站看不见任何卫星。点图进入实验，试着在时间条上找到最长的一段灰色，点击回看当时的星座位置。
+[高纬度站引导练习](https://fziruo.github.io/orbit-classroom/design/?lesson=12&guide=1)以北纬 70° 的地面站为例，分五步演示如何诊断全天无星可见的原因、调整构型、排查星位重合、比较方案和复核结果。练习使用独立数据，保留「我的方案」。
 
-[![打开第 09 课，比较三种 24 星排布与自己方案的可见时段和中断](docs/design.png)](https://fziruo.github.io/orbit-classroom/design/?lesson=9)
+在[第 12 课](https://fziruo.github.io/orbit-classroom/design/?lesson=12)，学习者可以独立设计一套星座。以「中纬度站」任务为例，卫星总数上限为 24 颗，要求在 24 小时内达到至少 50% 的时间覆盖率，最长中断不超过 60 分钟。
 
-### 先跟做一次，再自己设计
+完成几何初检后，可用 10 秒步长复核当日和次日的结果。下载的报告包含任务条件、各层参数、指标对照、设计理由和复现链接。详见[设计练习与参考结果](docs/design.md)。
 
-**[跟做高纬度站练习 →](https://fziruo.github.io/orbit-classroom/design/?lesson=12&guide=1)**　当北纬 70° 的站点一整天都看不到卫星，应该先加星、换排布，还是调倾角？在五个步骤中比较每次改动，找出一组数值达标却需要排除的构型，再复核自己的选择。练习使用独立数据，保留「我的方案」。
+## 自由实验室
 
-在[第 12 课](https://fziruo.github.io/orbit-classroom/design/?lesson=12)选择「中纬度站」任务。最多用 **24 颗卫星**，要求 24 小时内至少 **50%** 的时间有卫星可见，最长中断不超过 **60 分钟**。先自己试，再用[设计练习与参考结果](docs/design.md)核对。
+[自由实验室](https://fziruo.github.io/orbit-classroom/studio/)可以独立运行，也可以通过课程底部的「带入自由实验室」沿用当前构型。
 
-第 09 至 12 课共用「我的方案」。重置构型会保留观测条件，想回到默认的 10° 仰角可点「还原示例观测条件」。第 11 课临时试用的 48 星组网示例在离开时自动还原，选择「保留当前修改」才会带入下一课。
+- **轨道表示**　切换经典轨道根数、笛卡尔状态向量和修正春分点根数。
+- **轨道传播**　比较二体模型与考虑 J₂ 摄动的数值积分结果，或使用两行根数（TLE）进行 SGP4 传播。
+- **多层组网**　分别启用通信层、计算层和混合层，调整星间链路与计算板配置，跟踪任务从地面上行、星间转发、星上计算到结果回传的过程。
 
-先确认几何初检没有发现星位重合，再判断预算、覆盖率和最长中断是否达标。在第 12 课写下你比较了哪些构型、选择依据和仍然存在的限制。下载的报告包含任务条件、各层参数、指标对照、个人结论和复现链接。
+## 使用方法
 
-## 课后探索 · 自由实验室
+- **操作**　拖动地球可旋转视角。键盘焦点在三维视图内时，可用方向键旋转，空格键播放或暂停。
+- **跨课设置**　第 09–12 课共用「我的方案」。重置构型会保留观测条件。要恢复默认站点和仰角，可在「观测条件」中选择「还原观测条件」。第 11 课的组网示例仅在选择「保留当前修改」后带入下一课。
+- **保存与分享**　学习进度和最近的设计保存在当前浏览器。分享链接包含实验参数，个人结论仅写入下载的报告。
+- **离线使用**　完整解压 [ZIP 文件](https://github.com/fziruo/orbit-classroom/archive/refs/heads/main.zip)，双击根目录的 `index.html`，无需安装依赖或注册账号。也可分别打开 `design/index.html` 和 `studio/index.html`。
+- **数据与隐私**　项目没有统计脚本或后端。在线托管服务会收到网页请求及查询参数，请勿输入或分享私密数据。
 
-点课程底部的「带入自由实验室」，可以沿用当前构型。也可以[直接打开实验室](https://fziruo.github.io/orbit-classroom/studio/)，用「恢复示例」从独立场景开始。
+## 模型与开源信息
 
-- 想理解同一轨道的不同表示，可以切换经典根数、笛卡尔状态和修正春分点根数。
-- 想研究传播模型，可以比较二体与 J₂ 模型的预测，或用历史两行根数体验 SGP4。
-- 想看通信与计算卫星怎样协作，可以打开第二、第三层，查看跨层连线，调整计算板数量，跟踪任务往返。
+课程采用简化模型，适用于教学与初步方案比较。工程设计还需专业模型和数据验证。计算方法见[轨道根数与 Walker 约定](docs/model.md)和[覆盖与连通性指标](docs/design.md#计算口径)。
 
-## 使用与参考
-
-- **离线使用**　完整解压 [ZIP](https://github.com/fziruo/orbit-classroom/archive/refs/heads/main.zip)，双击根目录的 `index.html`。保留同级资源目录，无需安装依赖或注册账号。设计篇和实验室也可分别打开 `design/index.html` 和 `studio/index.html`。
-- **保存与分享**　进度和最近的设计保存在当前浏览器。「分享实验」生成在线链接，包含实验参数，设计篇的个人结论只写入下载的报告。项目没有统计脚本或后端，在线托管服务会收到网页请求及查询参数。请勿输入或分享私密数据。
-- **模型与边界**　参阅[轨道根数与 Walker 约定](docs/model.md)和[覆盖与连通性指标](docs/design.md#计算口径)。课程使用简化模型，适用于教学与初步方案比较。实际工程设计还需专业模型和数据验证。
-- **参与项目**　欢迎通过 [Issues](https://github.com/fziruo/orbit-classroom/issues) 提出问题。开发环境、目录和测试见[贡献指南](CONTRIBUTING.md)。
-
-项目采用 [MIT 许可证](LICENSE)。地图、SGP4 库和对照数据的来源见[第三方声明](NOTICE.md)。
+欢迎通过 [Issues](https://github.com/fziruo/orbit-classroom/issues) 反馈问题。开发环境、目录和测试见[贡献指南](CONTRIBUTING.md)。项目采用 [MIT 许可证](LICENSE)，地图、SGP4 库和对照数据的来源见[第三方声明](NOTICE.md)。
