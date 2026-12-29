@@ -2,8 +2,12 @@
    Coordinates in this module are Earth-fixed unit vectors unless stated otherwise. */
 (function (root) {
   'use strict';
-  const O = typeof module === 'object' && module.exports ? require('./mechanics.js') : root.Orbit;
-  const { R, rad, tau } = O;
+  const isNode = typeof module === 'object' && module.exports;
+  const O = isNode ? require('./mechanics.js') : root.Orbit;
+  const { toleranceKm, allowed, layerPairs, crossPairs } = isNode
+    ? require('./topology.js')
+    : root.Topology;
+  const { R, rad, tau, gmst, minSpacing } = O;
   const { sin, cos, acos, asin, atan2, sqrt, hypot, min, max, abs } = Math;
   const clamp = (x, a, b) => max(a, min(x, b));
   const circuit = (l) => O.period(R + l.h);
@@ -27,6 +31,9 @@
     polar: { ...conditions, lat: 70, goal: 30, limit: 75 },
     net: { ...conditions, budget: 48, connected: 95, goal: 90, limit: 20 },
   };
+  function reviewConditions(opts, day) {
+    return { ...opts, dt: 10, epoch: opts.epoch + day * 86400000 };
+  }
   function shell(p = 4, s = 6, overrides = {}) {
     return {
       kind: 'delta',
@@ -60,13 +67,6 @@
     });
     const best = bands.reduce((a, b) => (a.limit >= b.limit ? a : b));
     return { ...best, outside: abs(opts.lat) > best.limit + 1e-9 };
-  }
-  function gmst(time) {
-    const d = time / 86400000 - 10957.5,
-      T = d / 36525;
-    return (
-      O.wrap(280.46061837 + 360.98564736629 * d + 0.000387933 * T * T - T ** 3 / 38710000) * rad
-    );
   }
   function station(lat, lon) {
     return [cos(lat * rad) * cos(lon * rad), cos(lat * rad) * sin(lon * rad), sin(lat * rad)];
@@ -107,13 +107,8 @@
             visible: false,
             dot: 0,
           });
-          // One undirected ring per plane and equal-index links between consecutive planes.
-          if (l.s > 2 || (l.s === 2 && s === 0))
-            candidate.push([id, start + p * l.s + ((s + 1) % l.s)]);
-          if (p < l.p - 1) candidate.push([id, id + l.s]);
-          else if (l.kind === 'delta' && (l.p > 2 || (l.p === 2 && l.f !== 0)))
-            candidate.push([id, start + ((s + l.f) % l.s)]);
         }
+      layerPairs(l, start, true, true, (i, j) => candidate.push([i, j]));
       groups.push({ start, end: nodes.length, ...m });
     }
     const n = nodes.length;
@@ -158,11 +153,10 @@
     const c = cos(t * n.rate),
       s = sin(t * n.rate);
     return [
-      O.wrap(
+      O.wrapSigned(
         (atan2(n.A[1] * c + n.B[1] * s, n.A[0] * c + n.B[0] * s) - gmst(opts.epoch + t * 1000)) /
-          rad +
-          180,
-      ) - 180,
+          rad,
+      ),
       asin(clamp(n.A[2] * c + n.B[2] * s, -1, 1)) / rad,
     ];
   }
@@ -173,9 +167,6 @@
     return (
       (a.r * a.x - b.r * b.x) ** 2 + (a.r * a.y - b.r * b.y) ** 2 + (a.r * a.z - b.r * b.z) ** 2
     );
-  }
-  function allowed(a, b, d2, limit2) {
-    return d2 > 1e-6 && d2 <= limit2 && d2 < (a.horizon + b.horizon) ** 2;
   }
   function links(model, keep = false) {
     const { groups, nodes, candidate, parent, dist, nearest, opts } = model;
@@ -207,31 +198,7 @@
       largest = max(largest, -parent[a]);
     }
     for (const [i, j] of candidate) join(i, j, distance2(nodes[i], nodes[j]));
-    if (opts.cross)
-      for (let x = 0; x < groups.length; x++)
-        for (let y = x + 1; y < groups.length; y++) {
-          const a = groups[x],
-            b = groups[y];
-          dist.fill(Infinity);
-          nearest.fill(-1);
-          for (let i = a.start; i < a.end; i++)
-            for (let j = b.start; j < b.end; j++) {
-              const d = distance2(nodes[i], nodes[j]);
-              if (!allowed(nodes[i], nodes[j], d, limit)) continue;
-              if (d < dist[i] - 1e-6) {
-                nearest[i] = j;
-                dist[i] = d;
-              }
-              if (d < dist[j] - 1e-6) {
-                nearest[j] = i;
-                dist[j] = d;
-              }
-            }
-          for (let i = a.start; i < a.end; i++) {
-            const j = nearest[i];
-            if (j >= 0 && nearest[j] === i) join(i, j, dist[i]);
-          }
-        }
+    if (opts.cross) crossPairs(groups, nodes, limit, distance2, join, nearest, dist);
     return { edges, largest, connected: largest === n, count, sum, maxLink };
   }
   // A bin represents [t,t+dt). Evaluate its midpoint and retain both boundary gaps.
@@ -310,30 +277,9 @@
       maxLink: edges ? maxLink : null,
     };
   }
-  // Largest dot product over one revolution for a pair of equal-radius
-  // circular trajectories. Symmetry lets us use plane zero as the origin.
-  function minSpacing(l) {
-    const c = cos(l.i * rad),
-      s = sin(l.i * rad);
-    let q = -Infinity;
-    for (let i = 0; i < l.p; i++)
-      for (let j = 0; j < l.s; j++) {
-        if (!i && !j) continue;
-        const d = O.planeStep(l) * i * rad,
-          u = (O.phaseStep(l) * i + (360 * j) / l.s) * rad;
-        q = max(
-          q,
-          0.5 * ((1 + c * c) * cos(d) + s * s) * cos(u) -
-            c * sin(d) * sin(u) +
-            0.5 * s * s * (1 - cos(d)),
-        );
-      }
-    return (R + l.h) * sqrt(max(0, 2 - 2 * q));
-  }
   // Same-radius circular trajectories have a common angular frequency.
   // The squared separation for a cross-layer pair is |dA cos(nt) + dB sin(nt)|² r².
   // Its minimum is the smaller eigenvalue of the 2 by 2 Gram matrix times r².
-  const toleranceKm = 0.001;
   function coincident(a, b) {
     let aa = 0,
       bb = 0,
@@ -384,6 +330,7 @@
     extra,
     single,
     conditions,
+    reviewConditions,
     missions,
     examples,
     footprint,
@@ -404,6 +351,6 @@
     circuit,
     minSpacing,
   };
-  if (typeof module === 'object' && module.exports) module.exports = api;
+  if (isNode) module.exports = api;
   else root.Design = api;
 })(globalThis);

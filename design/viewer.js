@@ -1,7 +1,7 @@
 /* Interactive globe and equirectangular map share Earth-fixed data. */
 (function () {
   const { R, rad, tau } = Orbit,
-    { sin, cos, atan2, asin, acos, hypot, sqrt, min, max, abs } = Math;
+    { sin, cos, atan2, asin, acos, hypot, min, max, abs } = Math;
   const ink = ['#58ddff', '#ffbb6c', '#de99ff'],
     lime = '#69ffba',
     siteColor = '#fff391';
@@ -260,5 +260,6 @@
       return { nVisible, best, back: hidden(site), graph };
     }
   }
+  Viewer.colors = ink;
   window.DesignView = Viewer;
 })();

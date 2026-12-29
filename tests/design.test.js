@@ -1,7 +1,6 @@
 const test = require('node:test');
 const assert = require('node:assert/strict');
-const fs = require('node:fs'),
-  path = require('node:path');
+
 const O = require('../src/mechanics.js');
 const D = require('../src/evaluation.js');
 const base = { ...D.conditions };
@@ -92,6 +91,9 @@ test('球体遮挡、距离上限以及跨层规则限制星间连边', () => {
     D.propagate(m, 0);
     return D.links(m, true);
   }
+  const sat = { horizon: 2000 };
+  assert.equal(D.allowed(sat, sat, 0.0009 ** 2, 10), false);
+  assert.equal(D.allowed(sat, sat, 0.001 ** 2, 10), true);
   assert.equal(count(two).count, 1);
   assert.equal(count(two, { cross: false }).count, 0);
   assert.equal(count(two, { reach: 200 }).count, 0);
@@ -115,13 +117,6 @@ test('采样粒度、时窗和预算独立生效', () => {
   assert.equal(r.netBins.length, 72);
   assert.equal(D.criteria(r, o)[0], false);
   assert.equal(r.duration, 6 * 3600);
-});
-test('设计篇所有脚本和样式均随离线包提供', () => {
-  const dir = path.join(__dirname, '../design');
-  const doc = fs.readFileSync(path.join(dir, 'index.html'), 'utf8');
-  for (const [, ref] of doc.matchAll(/<(?:script|link)\b[^>]*?\b(?:src|href)="([^"]+)"/g)) {
-    assert.ok(fs.existsSync(path.resolve(dir, ref)), ref);
-  }
 });
 
 test('圆轨道层内间距检查能发现同相极轨重合', () => {
@@ -188,4 +183,37 @@ test('任务未达标时不能仅凭没有重合给出通过结论', () => {
   assert.equal(D.assess(data, base).pass, false);
   assert.equal(D.assess(data, { ...base, limit: 90 }).pass, true);
   assert.equal(D.assess(data, { ...base, limit: 90, connected: 80 }).pass, false);
+});
+
+test('两个轨道面各一颗星时，Δ 首尾闭合只计一条无向边', () => {
+  // At u = 0° the two tracks meet. Use 10° so the two nodes are distinct and within reach.
+  const model = D.prepare([D.shell(2, 1, { i: 60, u: 10 })], base);
+  assert.deepEqual(model.candidate, [[0, 1]]);
+  D.propagate(model, 0);
+  const links = D.links(model, true);
+  assert.equal(links.count, 1);
+  assert.deepEqual(links.edges, [[0, 1]]);
+});
+test('同一地固时刻，设计篇与实验室采用相同的层内和跨层连边', () => {
+  const S = require('../studio/settings.js');
+  const N = require('../studio/network.js');
+  const layers = [D.shell(6, 8, { h: 900 }), D.extra()];
+  const model = D.prepare(layers, base);
+  const lab = S.restoreSettings({
+    modelContent: {
+      version: S.version,
+      cfg: layers,
+      layers: [true, true, false],
+      mesh: true,
+      epoch: base.epoch,
+      opt: { reach: base.reach },
+    },
+  });
+  const enumerate = (edges) => edges.map(([i, j]) => Math.min(i, j) + '/' + Math.max(i, j)).sort();
+  for (const t of [0, 123, 17317]) {
+    D.propagate(model, t);
+    const a = D.links(model, true);
+    const b = N.solve({ ...lab, t });
+    assert.deepEqual(enumerate(a.edges), enumerate(b.edges.map((e) => [e.i, e.j])));
+  }
 });

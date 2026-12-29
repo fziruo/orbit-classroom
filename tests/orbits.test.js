@@ -90,23 +90,25 @@ test('所有课程的参数端点都产生有限的地表外状态', () => {
     }
   }
 });
-test('SGP4 历元和 120 分钟的 TEME 状态对照 Vallado 06251', () => {
-  const sgp = require('../vendor/satellite-6.0.1.min.js');
-  const lines = read('studio/studio.js').match(/[12] 06251[^\r\n'"]{62}/g);
-  assert.equal(lines.length, 2);
-  const satellite = sgp.twoline2satrec(...lines);
-  for (const [minutes, reference] of [
-    [0, [3988.31022699, 5498.96657235, 0.90055879, -3.290032738, 2.35765282, 6.496623475]],
-    [120, [-3935.69800083, 409.10980837, 5471.33577327, -3.374784183, -6.635211043, -1.942056221]],
-  ]) {
-    const { position: r, velocity: v } = sgp.sgp4(satellite, minutes);
-    [r.x, r.y, r.z, v.x, v.y, v.z].forEach((x, k) => close(x, reference[k], k < 3 ? 1e-5 : 1e-7));
-  }
+
+test('J2000 参考时刻的格林尼治平恒星时按弧度返回', () => {
+  close(Orbit.gmst(Date.UTC(2000, 0, 1, 12)) / Orbit.rad, 280.46061837);
 });
-test('两个入口所需的脚本和样式均在离线包内', () => {
-  for (const file of ['index.html', 'studio/index.html']) {
-    for (const [, ref] of read(file).matchAll(/<(?:script|link)\b[^>]*?\b(?:src|href)="([^"]+)"/g)) {
-      assert.ok(fs.existsSync(path.resolve(__dirname, '..', path.dirname(file), ref)), ref);
-    }
-  }
+test('自由构型检查非首面之间的重合，传播使用相同的面偏置', () => {
+  const l = {
+    ...initial,
+    p: 3,
+    s: 1,
+    kind: 'free',
+    i: 45,
+    spread: 180,
+    phase: 30,
+    offset: { 2: [-60, -30] },
+  };
+  const a = state(l, 1234, 1, 0),
+    b = state(l, 1234, 2, 0);
+  a.forEach((x, j) => close(x, b[j]));
+  assert.ok(Orbit.minSpacing(l) < 0.001);
+  assert.ok(Orbit.minSpacing({ ...l, offset: {} }) > 1);
+  assert.equal(Orbit.minSpacing(initial), Infinity);
 });

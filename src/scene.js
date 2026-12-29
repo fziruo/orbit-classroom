@@ -1,6 +1,6 @@
 /* All orbits, ground directions and markers use one orthographic camera. */
 (function () {
-  const { sin, cos, asin, atan2, hypot, PI, min, max, abs } = Math;
+  const { sin, cos, atan2, hypot, PI, min, max, abs } = Math;
   const { R, rad, tau, axes, state, metrics } = Orbit;
   const cyan = '#53ddff',
     orange = '#ffbf6b',

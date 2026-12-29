@@ -1,3 +1,4 @@
+/* Lessons 08–12 · layout and controls */
 body {
   --border: #dde5f1;
 }
@@ -11,6 +12,9 @@ body {
 }
 .heading {
   margin-bottom: 17px;
+}
+#share {
+  align-self: flex-start;
 }
 #intro {
   color: var(--mute);
@@ -49,6 +53,8 @@ h2 {
 h3 {
   font-size: 15px;
 }
+
+/* Observation conditions */
 #conditions {
   padding: 13px 19px;
   margin-bottom: 18px;
@@ -117,6 +123,28 @@ select {
 #epoch {
   margin-left: 8px;
 }
+
+/* A changed observation should also be visible while the full editor is folded. */
+.carry {
+  margin: -6px 0 17px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 9px 16px;
+  flex-wrap: wrap;
+  padding: 10px 16px;
+  border-radius: 11px;
+  background: #e7f1ff;
+  color: #234e82;
+  line-height: 1.65;
+  font-size: 13px;
+}
+#preview {
+  background: #e1f6f0;
+  color: #135e56;
+}
+
+/* Globe and map */
 #left {
   min-width: 0;
   display: flex;
@@ -213,6 +241,8 @@ select {
   background: #213553;
   border-color: #466488;
   font-size: 13px;
+  flex: none;
+  min-width: 80px;
 }
 #clock {
   font-size: 14px;
@@ -265,6 +295,8 @@ select {
 #numbers button:hover {
   background: #dce8ff;
 }
+
+/* Layer editor */
 #panel {
   gap: 13px;
   display: flex;
@@ -283,6 +315,9 @@ select {
 }
 #fields .full {
   grid-column: 1/-1;
+}
+#fields .check {
+  min-height: 30px;
 }
 .formrow {
   display: flex;
@@ -332,6 +367,32 @@ details:not(#conditions)[open] summary:before {
 #angles {
   margin-top: 10px;
 }
+#elevation {
+  margin: 0;
+  padding: 7px 12px 10px;
+  background: #f1f7fe;
+  border-radius: 11px;
+}
+#elevation svg {
+  width: 100%;
+  height: auto;
+  max-height: 132px;
+  font:
+    12.5px 'Microsoft YaHei',
+    sans-serif;
+  fill: #395476;
+  margin-inline: auto;
+}
+#elLabel {
+  fill: #164dbe;
+  font-weight: bold;
+  font-size: 14px;
+}
+#elevation figcaption {
+  font-size: 12px;
+  color: #364e6b;
+  line-height: 1.6;
+}
 #modelstats {
   padding-top: 12px;
   border-top: 1px solid var(--border);
@@ -358,6 +419,8 @@ details:not(#conditions)[open] summary:before {
 #example:empty {
   display: none;
 }
+
+/* Coverage and network results */
 #results,
 #practice {
   padding: 22px 24px;
@@ -466,6 +529,7 @@ details:not(#conditions)[open] summary:before {
   padding-left: 127px;
   font-size: 11px;
   color: var(--mute);
+  gap: 3px;
 }
 #reading,
 #verdict,
@@ -555,6 +619,43 @@ tr.chosen td {
   font-size: 14px;
   color: var(--blue);
 }
+
+/* Design review */
+.decision-summary {
+  margin-top: 16px;
+  padding: 15px 18px;
+  border-radius: 11px;
+  background: #f0f5fc;
+  border-left: 4px solid #7496c6;
+}
+.decision-summary #verdict {
+  margin: 0;
+  font-size: 16px;
+  line-height: 1.55;
+  color: #263f61;
+}
+.decision-summary:has([data-state='blocked']) {
+  background: #fff0e8;
+  border-color: #d65320;
+}
+.decision-summary #verdict[data-state='blocked'],
+#verification.blocked {
+  color: #9d3212;
+}
+.decision-summary:has([data-state='pass']) {
+  border-color: #0b8d76;
+  background: #eaf9f5;
+}
+#inspection {
+  margin-top: 6px;
+  font-size: 14px;
+  color: #344b66;
+  line-height: 1.65;
+}
+#tests.blocked div:not(.miss) {
+  background: #f0f3f8;
+  color: #48576f;
+}
 #tests {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
@@ -572,6 +673,16 @@ tr.chosen td {
   background: #fff3dc;
   color: #945103;
 }
+
+#verification {
+  white-space: pre-line;
+  line-height: 2;
+  color: #305589;
+  margin-bottom: 14px;
+}
+.verify {
+  margin-block: 13px;
+}
 textarea,
 #sharetext {
   display: block;
@@ -582,11 +693,191 @@ textarea,
 body .mast .current {
   display: inline-flex;
 }
+#toast {
+  min-width: auto;
+  width: max-content;
+  max-width: 92vw;
+}
 #sharetext {
   margin: 10px 0;
 }
 dialog p {
   margin: 15px 0;
+}
+
+/* Guided practice */
+#launchGuide {
+  margin-top: 12px;
+}
+
+.guide-actions .line .quiet,
+#launchGuide,
+#returnPlan,
+#restore {
+  background: #fff;
+  border: 1px solid #bccdea;
+  border-radius: 8px;
+  padding: 7px 12px;
+  color: #184bab;
+  font-weight: 600;
+}
+.guide-actions .line .quiet:hover,
+#launchGuide:hover,
+#returnPlan:hover,
+#restore:hover {
+  border-color: #4a79cc;
+  background: #ebf2ff;
+}
+#walkthrough {
+  padding: 13px 19px;
+  background: linear-gradient(118deg, #edf4ff, #f4fbfb);
+  border-color: #cedff4;
+}
+#walkthrough summary {
+  color: #194da9;
+  flex-wrap: wrap;
+  line-height: 1.55;
+}
+#walkthrough summary small {
+  margin-left: auto;
+  color: #426078;
+  font-size: 13px;
+  font-weight: 400;
+}
+#tutorial {
+  font-size: 14px;
+  line-height: 1.7;
+}
+#tutorial .brief {
+  padding-top: 12px;
+  margin: 12px 0;
+  border-top: 1px solid #d2dfef;
+  color: #344f74;
+}
+.guide-layout {
+  display: grid;
+  grid-template-columns: 1fr minmax(400px, 1.2fr);
+  gap: 24px;
+  align-items: center;
+}
+.guide-layout > div {
+  min-width: 0;
+}
+.guide-steps {
+  display: flex;
+  gap: 6px;
+  max-width: 192px;
+  margin-bottom: 12px;
+}
+.guide-steps i {
+  height: 4px;
+  background: #cbdaeb;
+  flex: 1;
+  border-radius: 5px;
+}
+.guide-steps .active {
+  background: #2160e8;
+}
+#tutorial h3 {
+  display: block;
+  margin: 6px 0;
+  font-size: 19px;
+  line-height: 1.45;
+}
+
+#tutorial h3:focus-visible {
+  outline: 2px solid #91b6ee;
+  outline-offset: 3px;
+  border-radius: 4px;
+}
+#tutorial .feedback {
+  margin-top: 9px;
+  color: #8a4603;
+  font-weight: 600;
+}
+.guide-data {
+  background: white;
+  padding: 14px 16px;
+  border-radius: 12px;
+  border: 1px solid #dae6f4;
+}
+.guide-table {
+  overflow: auto;
+  margin: 8px 0;
+}
+.guide-table table {
+  min-width: 0;
+  width: 100%;
+  margin: 0;
+  border-collapse: collapse;
+}
+.guide-table td,
+.guide-table th {
+  font-size: 13px;
+  text-align: left;
+  padding: 6px 5px;
+  white-space: nowrap;
+}
+.guide-table .met {
+  color: #006e62;
+}
+.guide-table .unmet {
+  color: #a13b12;
+}
+.guide-data small {
+  color: #52688a;
+  font-size: 12px;
+}
+.guide-explain {
+  color: #274463;
+  font-size: 13px;
+}
+.latitude {
+  position: relative;
+  border-radius: 5px;
+  background: #e6eef8;
+  height: 10px;
+  margin-top: 13px;
+}
+.latitude:before {
+  content: '';
+  display: block;
+  height: 100%;
+  background: #4c83db;
+  width: var(--end);
+  border-radius: 5px;
+}
+.latitude i {
+  position: absolute;
+  top: -1px;
+  left: var(--site);
+  width: 12px;
+  height: 12px;
+  transform: translateX(-50%) rotate(45deg);
+  background: #d65b19;
+  border: 1px solid white;
+}
+.lat-label,
+.guide-actions {
+  display: flex;
+  justify-content: space-between;
+  gap: 10px;
+  align-items: center;
+}
+.lat-label {
+  font-size: 12px;
+  margin-top: 6px;
+  color: #516889;
+}
+.lat-label span:nth-child(2) {
+  color: #a13b12;
+}
+.guide-actions {
+  margin: 14px 0 4px;
+  flex-wrap: wrap;
+}
+.guide-actions button {
+  min-height: 37px;
 }
 @media (max-width: 1040px) {
   #panel {
@@ -606,6 +897,15 @@ dialog p {
     gap: 3px 6px;
   }
 }
+@media (max-width: 840px) {
+  .guide-layout {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 12px;
+  }
+  #walkthrough summary small {
+    margin-left: 23px;
+  }
+}
 @media (max-width: 820px) {
   #viewport {
     min-height: 0;
@@ -619,9 +919,6 @@ dialog p {
   }
   #intro {
     font-size: 13px;
-  }
-  #share {
-    align-self: start;
   }
   #panel {
     gap: 12px;
@@ -650,15 +947,9 @@ dialog p {
   }
 }
 @media (max-width: 600px) {
-  .mast .github {
-    display: none;
-  }
   .mast nav {
     gap: 10px;
     font-size: 12px;
-  }
-  .brand strong {
-    font-size: 16px;
   }
   .brand img {
     width: 26px;
@@ -807,294 +1098,6 @@ dialog p {
   .legend .quiet {
     font-size: 12px;
   }
-}
-@media (max-width: 360px) {
-  .brand img {
-    display: none;
-  }
-  #stats {
-    grid-template-columns: repeat(2, 1fr);
-  }
-  #share {
-    padding: 6px;
-  }
-  .switch button {
-    font-size: 12px;
-  }
-  #fields,
-  #angles {
-    column-gap: 8px;
-  }
-  .views button,
-  #center {
-    padding: 6px 5px;
-  }
-}
-
-#verification {
-  white-space: pre-line;
-  line-height: 2;
-  color: #305589;
-  margin-bottom: 14px;
-}
-.verify {
-  margin-block: 13px;
-}
-.transport select {
-  flex: none;
-  min-width: 80px;
-}
-#share {
-  align-self: flex-start;
-}
-#toast {
-  min-width: auto;
-  width: max-content;
-  max-width: 92vw;
-}
-#ticks {
-  gap: 3px;
-}
-#fields .check {
-  min-height: 30px;
-}
-
-/* A changed observation should also be visible while the full editor is folded. */
-.carry {
-  margin: -6px 0 17px;
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 9px 16px;
-  flex-wrap: wrap;
-  padding: 10px 16px;
-  border-radius: 11px;
-  background: #e7f1ff;
-  color: #234e82;
-  line-height: 1.65;
-  font-size: 13px;
-}
-#preview {
-  background: #e1f6f0;
-  color: #135e56;
-}
-#elevation {
-  margin: 0;
-  padding: 7px 12px 10px;
-  background: #f1f7fe;
-  border-radius: 11px;
-}
-#elevation svg {
-  width: 100%;
-  height: auto;
-  max-height: 132px;
-  font:
-    12.5px 'Microsoft YaHei',
-    sans-serif;
-  fill: #395476;
-}
-#elLabel {
-  fill: #164dbe;
-  font-weight: bold;
-  font-size: 14px;
-}
-#elevation figcaption {
-  font-size: 12px;
-  color: #364e6b;
-  line-height: 1.6;
-}
-.decision-summary {
-  margin-top: 16px;
-  padding: 15px 18px;
-  border-radius: 11px;
-  background: #f0f5fc;
-  border-left: 4px solid #7496c6;
-}
-.decision-summary #verdict {
-  margin: 0;
-  font-size: 16px;
-  line-height: 1.55;
-  color: #263f61;
-}
-.decision-summary:has([data-state='blocked']) {
-  background: #fff0e8;
-  border-color: #d65320;
-}
-.decision-summary #verdict[data-state='blocked'],
-#verification.blocked {
-  color: #9d3212;
-}
-.decision-summary:has([data-state='pass']) {
-  border-color: #0b8d76;
-  background: #eaf9f5;
-}
-#inspection {
-  margin-top: 6px;
-  font-size: 14px;
-  color: #344b66;
-  line-height: 1.65;
-}
-#tests.blocked div:not(.miss) {
-  background: #f0f3f8;
-  color: #48576f;
-}
-#launchGuide {
-  margin-top: 12px;
-}
-#walkthrough {
-  padding: 13px 19px;
-  background: linear-gradient(118deg, #edf4ff, #f4fbfb);
-  border-color: #cedff4;
-}
-#walkthrough summary {
-  color: #194da9;
-  flex-wrap: wrap;
-  line-height: 1.55;
-}
-#walkthrough summary small {
-  margin-left: auto;
-  color: #426078;
-  font-size: 13px;
-  font-weight: 400;
-}
-#tutorial {
-  font-size: 14px;
-  line-height: 1.7;
-}
-#tutorial .brief {
-  padding-top: 12px;
-  margin: 12px 0;
-  border-top: 1px solid #d2dfef;
-  color: #344f74;
-}
-.guide-layout {
-  display: grid;
-  grid-template-columns: 1fr minmax(400px, 1.2fr);
-  gap: 24px;
-  align-items: center;
-}
-.guide-layout > div {
-  min-width: 0;
-}
-.guide-steps {
-  display: flex;
-  gap: 6px;
-  max-width: 192px;
-  margin-bottom: 12px;
-}
-.guide-steps i {
-  height: 4px;
-  background: #cbdaeb;
-  flex: 1;
-  border-radius: 5px;
-}
-.guide-steps .active {
-  background: #2160e8;
-}
-#tutorial h3 {
-  display: block;
-  margin: 6px 0;
-  font-size: 19px;
-  line-height: 1.45;
-}
-#tutorial .feedback {
-  margin-top: 9px;
-  color: #8a4603;
-  font-weight: 600;
-}
-.guide-data {
-  background: white;
-  padding: 14px 16px;
-  border-radius: 12px;
-  border: 1px solid #dae6f4;
-}
-.guide-table {
-  overflow: auto;
-  margin: 8px 0;
-}
-.guide-table table {
-  min-width: 0;
-  width: 100%;
-  margin: 0;
-}
-.guide-table td,
-.guide-table th {
-  font-size: 13px;
-  text-align: left;
-  padding: 6px 5px;
-  white-space: nowrap;
-}
-.guide-table .met {
-  color: #006e62;
-}
-.guide-table .unmet {
-  color: #a13b12;
-}
-.guide-data small {
-  color: #52688a;
-  font-size: 12px;
-}
-.guide-explain {
-  color: #274463;
-  font-size: 13px;
-}
-.latitude {
-  position: relative;
-  border-radius: 5px;
-  background: #e6eef8;
-  height: 10px;
-  margin-top: 13px;
-}
-.latitude:before {
-  content: '';
-  display: block;
-  height: 100%;
-  background: #4c83db;
-  width: var(--end);
-  border-radius: 5px;
-}
-.latitude i {
-  position: absolute;
-  top: -1px;
-  left: var(--site);
-  width: 12px;
-  height: 12px;
-  transform: translateX(-50%) rotate(45deg);
-  background: #d65b19;
-  border: 1px solid white;
-}
-.lat-label,
-.guide-actions {
-  display: flex;
-  justify-content: space-between;
-  gap: 10px;
-  align-items: center;
-}
-.lat-label {
-  font-size: 12px;
-  margin-top: 6px;
-  color: #516889;
-}
-.lat-label span:nth-child(2) {
-  color: #a13b12;
-}
-.guide-actions {
-  margin: 14px 0 4px;
-  flex-wrap: wrap;
-}
-.guide-actions button {
-  min-height: 37px;
-}
-@media (max-width: 840px) {
-  .guide-layout {
-    grid-template-columns: minmax(0, 1fr);
-    gap: 12px;
-  }
-  #walkthrough summary small {
-    margin-left: 23px;
-  }
-}
-@media (max-width: 600px) {
   #walkthrough {
     padding: 11px 12px;
   }
@@ -1121,31 +1124,6 @@ dialog p {
     padding: 12px;
   }
 }
-
-.guide-actions .line .quiet,
-#launchGuide,
-#returnPlan,
-#restore {
-  background: #fff;
-  border: 1px solid #bccdea;
-  border-radius: 8px;
-  padding: 7px 12px;
-  color: #184bab;
-  font-weight: 600;
-}
-.guide-actions .line .quiet:hover,
-#launchGuide:hover,
-#returnPlan:hover,
-#restore:hover {
-  border-color: #4a79cc;
-  background: #ebf2ff;
-}
-#elevation svg {
-  margin-inline: auto;
-}
-.guide-table table {
-  border-collapse: collapse;
-}
 @media (max-width: 400px) {
   .guide-actions .line {
     gap: 6px;
@@ -1158,9 +1136,22 @@ dialog p {
     justify-content: center;
   }
 }
-
-#tutorial h3:focus-visible {
-  outline: 2px solid #91b6ee;
-  outline-offset: 3px;
-  border-radius: 4px;
+@media (max-width: 360px) {
+  #stats {
+    grid-template-columns: repeat(2, 1fr);
+  }
+  #share {
+    padding: 6px;
+  }
+  .switch button {
+    font-size: 12px;
+  }
+  #fields,
+  #angles {
+    column-gap: 8px;
+  }
+  .views button,
+  #center {
+    padding: 6px 5px;
+  }
 }

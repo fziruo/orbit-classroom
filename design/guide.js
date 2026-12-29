@@ -1,5 +1,5 @@
 /* Self-contained practice. Only the finish action navigates the classroom. */
-function setupGuide(finish) {
+window.setupGuide = function (finish) {
   'use strict';
   const root = document.getElementById('tutorial');
   const box = document.getElementById('walkthrough');
@@ -17,7 +17,7 @@ function setupGuide(finish) {
   function trial(k, day = -1) {
     const key = k + '/' + day;
     if (!results.has(key)) {
-      const opts = day < 0 ? task : { ...task, dt: 10, epoch: task.epoch + 86400000 * day };
+      const opts = day < 0 ? task : D.reviewConditions(task, day);
       const r = D.evaluate([layouts[k]], opts);
       results.set(key, { ...r, ...D.assess(r, opts) });
     }
@@ -192,4 +192,4 @@ function setupGuide(finish) {
   box.addEventListener('toggle', () => {
     if (box.open && !root.childElementCount) draw();
   });
-}
+};

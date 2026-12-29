@@ -1,6 +1,7 @@
 #orbit-studio-cn {
   --os-comm: color-mix(in srgb, var(--viz-series-1) 79%, var(--foreground));
   --os-comp: color-mix(in srgb, var(--viz-series-2) 82%, var(--foreground));
+  --os-aux: color-mix(in srgb, var(--viz-series-4) 76%, var(--foreground));
   --os-task: color-mix(in srgb, var(--viz-series-3) 74%, var(--foreground));
   --os-cross: color-mix(in srgb, var(--viz-series-5) 78%, var(--foreground));
   --os-label: color-mix(in srgb, var(--background) 94%, transparent);
@@ -46,6 +47,14 @@
   background: var(--os-comp);
   border-radius: 1px;
 }
+#orbit-studio-cn .os-m {
+  display: inline-block;
+  width: 11px;
+  height: 11px;
+  background: var(--os-aux);
+  clip-path: polygon(50% 0, 100% 100%, 0 100%);
+  margin-inline-end: 5px;
+}
 #orbit-studio-cn .os-s,
 #orbit-studio-cn .os-x {
   display: inline-block;
@@ -83,12 +92,13 @@
   display: grid;
   gap: 4px;
   grid-template-columns: minmax(0, 1fr);
+  position: relative;
   align-self: center;
 }
 #os-main > #os-params {
   grid-column: 2;
   display: grid;
-  gap: 10px;
+  gap: 9px;
   grid-template-columns: minmax(0, 1fr);
   align-self: center;
 }
@@ -127,16 +137,12 @@
     color-mix(in srgb, var(--foreground) 16%, transparent) 93%
   );
 }
-#os-continent,
-#os-continent svg,
 #os-map {
   display: block;
   position: absolute;
   inset: 0;
   width: 100%;
   height: 100%;
-}
-#os-map {
   cursor: grab;
   touch-action: none;
   user-select: none;
@@ -144,22 +150,10 @@
 #os-map:active {
   cursor: grabbing;
 }
-#orbit-studio-cn .os-pair {
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 5px 15px;
-  align-items: end;
-}
-#orbit-studio-cn .os-single .os-pair {
-  grid-template-columns: minmax(0, 1fr);
-}
 #os-metrics > div {
   display: flex;
   flex-wrap: wrap;
   gap: 2px 13px;
-}
-#os-main #os-modes {
-  gap: 6px;
 }
 #os-layers {
   justify-content: flex-start;
@@ -183,16 +177,56 @@
   align-items: baseline;
   gap: 0 5px;
 }
-#orbit-studio-cn .os-pair .os-split {
-  font-size: var(--font-size-base);
-}
 #orbit-studio-cn .os-field {
   display: flex;
   min-width: 0;
-  flex: 1 1 196px;
+  flex: 1 1 200px;
   align-items: center;
   gap: 8px;
   white-space: nowrap;
+}
+#orbit-studio-cn .os-stack {
+  display: grid;
+  gap: 7px;
+  grid-template-columns: minmax(0, 1fr);
+}
+#orbit-studio-cn .os-grid {
+  display: grid;
+  gap: 7px 10px;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+#os-main #os-mainparams {
+  gap: 3px;
+}
+#os-main #os-modes,
+#os-main #os-chooser {
+  gap: 5px;
+}
+#os-components .os-vrow {
+  display: grid;
+  grid-template-columns: 82px minmax(0, 1fr);
+  align-items: center;
+  gap: 6px;
+}
+#os-main #os-head {
+  gap: 3px 12px;
+}
+#os-main #os-remark,
+#os-main #os-alert,
+#os-main #os-tlebox,
+#os-abs {
+  overflow-wrap: anywhere;
+}
+#os-main #os-mainparams.os-compact {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 4px 16px;
+}
+#os-triples td {
+  overflow-wrap: anywhere;
+  vertical-align: top;
+}
+#os-main #os-metrics {
+  gap: 4px 13px;
 }
 #os-main #os-links {
   gap: 8px 16px;
@@ -266,101 +300,14 @@
   #os-main.os-service > #os-params {
     order: 2;
   }
-  #os-main.os-geometry > #os-params.os-single #os-mainparams {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-  }
   #os-result {
     margin-inline-start: 0;
   }
   #os-main #os-links {
     gap: 7px 10px;
   }
-  #orbit-studio-cn .os-field {
-    flex-basis: 215px;
-  }
-  #orbit-studio-cn .os-pair {
-    column-gap: 12px;
-  }
-}
-#orbit-studio-cn {
-  --os-aux: color-mix(in srgb, var(--viz-series-4) 76%, var(--foreground));
-}
-#orbit-studio-cn .os-m {
-  display: inline-block;
-  width: 11px;
-  height: 11px;
-  background: var(--os-aux);
-  clip-path: polygon(50% 0, 100% 100%, 0 100%);
-  margin-inline-end: 5px;
-}
-#orbit-studio-cn .os-stack {
-  display: grid;
-  gap: 7px;
-  grid-template-columns: minmax(0, 1fr);
-}
-#orbit-studio-cn .os-grid {
-  display: grid;
-  gap: 7px 10px;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-}
-#orbit-studio-cn .os-field {
-  flex-basis: 200px;
-}
-#os-main #os-params {
-  gap: 9px;
-}
-#os-main #os-mainparams {
-  gap: 3px;
-}
-#os-main #os-modes,
-#os-main #os-chooser {
-  gap: 5px;
-}
-#os-components .os-vrow {
-  display: grid;
-  grid-template-columns: 82px minmax(0, 1fr);
-  align-items: center;
-  gap: 6px;
-}
-#os-main #os-head {
-  gap: 3px 12px;
-}
-#os-main #os-remark,
-#os-main #os-alert,
-#os-main #os-tlebox,
-#os-abs {
-  overflow-wrap: anywhere;
-}
-#os-main #os-mainparams.os-compact {
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 4px 16px;
-}
-#os-triples td {
-  overflow-wrap: anywhere;
-  vertical-align: top;
-}
-#os-main #os-metrics {
-  gap: 4px 13px;
-}
-#os-main #os-params,
-#os-main #os-mapwrap {
-  align-self: center;
-}
-#os-main #os-mapwrap {
-  position: relative;
-}
-@container (max-width:674px) {
-  #os-main #os-mapwrap {
-    position: relative;
-  }
   #os-main #os-mainparams {
     grid-template-columns: repeat(2, minmax(0, 1fr));
     gap: 5px 14px;
-  }
-  #os-main #os-params {
-    order: 0;
-  }
-  #os-main.os-service #os-params {
-    order: 2;
   }
 }

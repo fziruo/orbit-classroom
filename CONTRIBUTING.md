@@ -13,22 +13,29 @@
 | [src/lessons.js](src/lessons.js) | 第 01–07 课的实验、解释、词典和随堂一问 |
 | [src/classroom.js](src/classroom.js) | 基础篇参数联动、时间控制、进度和分享 |
 | [src/scene.js](src/scene.js) · [src/earth.js](src/earth.js) | 三维投影、遮挡、角度标注和地球纹理 |
-| [design/design.js](design/design.js) · [design/viewer.js](design/viewer.js) | 第 08–12 课的构型编辑、三维地球与地图、任务复核和报告 |
-| [design/guide.js](design/guide.js) | 高纬度站跟做练习。示例独立计算，不写入个人方案 |
-| [src/mechanics.js](src/mechanics.js) | 基础篇、设计篇与实验室共享的轨道计算 |
-| [src/evaluation.js](src/evaluation.js) | 地面覆盖、时间统计、链路、连通性与阈值检验 |
-| [studio/](studio/) | 自由实验室的操作、传播模型与任务演示 |
+| [design/lessons.js](design/lessons.js) · [design/guide.js](design/guide.js) | 第 08–12 课的文字、反馈和独立的高纬度跟做练习 |
+| [design/design.js](design/design.js) · [design/session.js](design/session.js) | 构型编辑、课程切换、输入校验、本机进度和分享链接 |
+| [design/viewer.js](design/viewer.js) · [design/results.js](design/results.js) | 三维地球、地图、时间条、对比表和设计结论 |
+| [design/report.js](design/report.js) | 页面与报告共用的判定文案、两日复核和 Markdown 导出 |
+| [src/mechanics.js](src/mechanics.js) · [src/topology.js](src/topology.js) | 共用的轨道传播、相位、最小间距、层内邻接和跨层互选 |
+| [src/evaluation.js](src/evaluation.js) | 地面覆盖、时间统计、连通性与阈值判定 |
+| [studio/propagation.js](studio/propagation.js) · [studio/network.js](studio/network.js) | 自由实验室的根数转换、J₂、SGP4、算力分布和任务路由 |
+| [studio/studio.js](studio/studio.js) · [studio/settings.js](studio/settings.js) | 实验室交互、参数范围、课程导入和配置存储 |
+| [studio/viewer.js](studio/viewer.js) · [studio/inspector.js](studio/inspector.js) | 绘图与点选、邻星列表、任务步骤和坐标读数 |
+| [src/base.css](src/base.css) | 两个课程页面的共用样式。页面专属样式分别放在 `src/classroom.css` 和 `design/design.css` |
 | [tests/](tests/) | 轨道、星座指标和离线资源的自动检验 |
+
+三个入口都按 HTML 中声明的顺序加载本地脚本。计算模块可以直接在 Node.js 中测试，页面脚本负责连接控件和图形。修改轨道或连边规则时，先检查共用模块，再核对设计篇和实验室在同一时刻的输出。
 
 ## 修改课程
 
-1. 用一个问题引入实验，明确哪些条件保持不变。基础篇的课程内容在 `src/lessons.js`，设计篇在 `design/design.js`。更改课程标题或顺序时，同步检查[首页](README.md)的课表和链接。
+1. 用一个问题引入实验，明确哪些条件保持不变。基础篇的课程内容在 `src/lessons.js`，设计篇在 `design/lessons.js`。更改课程标题或顺序时，同步检查[首页](README.md)的课表和链接。
 2. 调整 `src/scene.js` 中的几何标注时，同时检查斜视、俯视和正视轨道。优先让读者看到角度从哪里量起、方向如何定义。
 3. 修改轨道模型时，写明单位、参考系和资料来源，在 `tests/orbits.test.js` 中增加可独立验证的数值对照。
 
 ## 提交前
 
-- 运行 `npm test`，确认现有检验通过。
+- 运行 `npm test` 和 `git diff --check`。自动测试覆盖数值、任务路径、分享与报告，并检查三个入口的离线资源和脚本顺序。实际点击、绘图和布局仍需用浏览器核对。
 - 打开 `index.html`、`design/index.html` 和 `studio/index.html`，检查离线使用、参数重置、播放和小屏布局。
 - 修改设计篇时，按 [设计练习](docs/design.md) 交叉核验默认算例，再检查链接复现、时间条回看与报告下载。
 - 选择高纬度站，设 Walker-Δ、550 km、75°、4 面 × 3 颗。F = 1 时，即使指标都达标，总评、两次复核和下载报告也应提示重合。改为 F = 2 后旧复核要清空，重新复核应达标。
